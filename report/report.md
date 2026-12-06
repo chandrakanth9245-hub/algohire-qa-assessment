@@ -83,7 +83,7 @@ Text version: Home → choose dates → Reservation page → Reserve Now → for
 
 **Seen [headless Chromium – done, TC-23/24/26/28]:** name boundaries 3/18 and 3/30 accepted, 2/19/31 rejected; phone length enforced but letters accepted (BUG-19); double-click sends two booking requests (BUG-20); back/forward/refresh mid-form and on the confirmation page cause no duplicate booking and no crash.
 
-**Seen manually:** [TO FILL BY CHANDRAKANTH: what the date picker allows when clicking (past days? checkout before checkin?), double-click result, back/refresh behaviour, screenshots names]
+**Seen manually:** Manual run, Chrome 157 / Windows 11, 6 Dec 2026 ~15:35–15:45 IST, Double Room (£150). (1) The calendar opens with today (6 Dec) pre-selected; past days 1–5 Dec are not greyed out, only other-month days are (`evidence/manual/S1-01`). (2) Dragging over 2–4 Dec (past) is allowed and highlighted as Selected (`S1-02`). (3) Price summary shows £150 x 3 nights + £25 cleaning + £15 service = £490, with no warning about past dates; the screen never shows the checkout date, so it is unclear that selecting up to the 4th means checking out on the 5th (`S1-03`). (4) Reserve Now with fake data (Testy Tester, testy@example.com) shows "Booking Confirmed 2026-12-02 - 2026-12-05" — a booking in the past (`S1-04`, confirms BUG-02 by hand). (5) Re-booking the same room for the same dates crashes the page with "This page couldn't load" instead of a friendly 'dates unavailable' message (`S1-05`, confirms BUG-01 by hand).
 
 **Surprises / questions:** UI trusts URL params for dates without validation; error body shape differs between 400 (`errors`) and 409 (`error`).
 
