@@ -1,0 +1,76 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-C01 constraints would have blocked the bad rows (run inside a rolled-back transaction)
+BEGIN;
+BEGIN
+SAVEPOINT s;
+SAVEPOINT
+ALTER TABLE bookings ADD CONSTRAINT chk_dates CHECK (checkout > checkin);
+psql:sql/queries.sql:210: ERROR:  check constraint "chk_dates" of relation "bookings" is violated by some row
+ROLLBACK TO s;
+ROLLBACK
+SAVEPOINT s;
+SAVEPOINT
+ALTER TABLE bookings ADD CONSTRAINT chk_status CHECK (status IN ('confirmed','cancelled'));
+psql:sql/queries.sql:211: ERROR:  check constraint "chk_status" of relation "bookings" is violated by some row
+ROLLBACK TO s;
+ROLLBACK
+SAVEPOINT s;
+SAVEPOINT
+ALTER TABLE rooms ADD CONSTRAINT chk_price CHECK (price_per_night IS NOT NULL AND price_per_night > 0);
+psql:sql/queries.sql:212: ERROR:  check constraint "chk_price" of relation "rooms" is violated by some row
+ROLLBACK TO s;
+ROLLBACK
+SAVEPOINT s;
+SAVEPOINT
+CREATE UNIQUE INDEX ux_room_number ON rooms(room_number);
+psql:sql/queries.sql:213: ERROR:  could not create unique index "ux_room_number"
+DETAIL:  Key (room_number)=(101) is duplicated.
+ROLLBACK TO s;
+ROLLBACK
+SAVEPOINT s;
+SAVEPOINT
+CREATE UNIQUE INDEX ux_guest_email ON guests(LOWER(email));
+psql:sql/queries.sql:214: ERROR:  could not create unique index "ux_guest_email"
+DETAIL:  Key (lower(email))=(rahul.verma@example.com) is duplicated.
+ROLLBACK TO s;
+ROLLBACK
+SAVEPOINT s;
+SAVEPOINT
+ALTER TABLE bookings ADD CONSTRAINT fk_room FOREIGN KEY (room_id) REFERENCES rooms(id);
+psql:sql/queries.sql:215: ERROR:  insert or update on table "bookings" violates foreign key constraint "fk_room"
+DETAIL:  Key (room_id)=(9) is not present in table "rooms".
+ROLLBACK TO s;
+ROLLBACK
+SAVEPOINT s;
+SAVEPOINT
+ALTER TABLE bookings ADD CONSTRAINT fk_guest FOREIGN KEY (guest_id) REFERENCES guests(id);
+psql:sql/queries.sql:216: ERROR:  insert or update on table "bookings" violates foreign key constraint "fk_guest"
+DETAIL:  Key (guest_id)=(42) is not present in table "guests".
+ROLLBACK TO s;
+ROLLBACK
+SAVEPOINT s;
+SAVEPOINT
+ALTER TABLE payments ADD CONSTRAINT fk_booking FOREIGN KEY (booking_id) REFERENCES bookings(id);
+psql:sql/queries.sql:217: ERROR:  insert or update on table "payments" violates foreign key constraint "fk_booking"
+DETAIL:  Key (booking_id)=(15) is not present in table "bookings".
+ROLLBACK TO s;
+ROLLBACK
+SAVEPOINT s;
+SAVEPOINT
+ALTER TABLE messages ADD CONSTRAINT fk_msg_guest FOREIGN KEY (guest_id) REFERENCES guests(id);
+psql:sql/queries.sql:218: ERROR:  insert or update on table "messages" violates foreign key constraint "fk_msg_guest"
+DETAIL:  Key (guest_id)=(99) is not present in table "guests".
+ROLLBACK TO s;
+ROLLBACK
+SAVEPOINT s;
+SAVEPOINT
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+CREATE EXTENSION
+ALTER TABLE bookings ADD CONSTRAINT no_overlap EXCLUDE USING gist (room_id WITH =, daterange(checkin, checkout) WITH &&) WHERE (LOWER(status) <> 'cancelled' AND checkout > checkin);
+psql:sql/queries.sql:219: ERROR:  could not create exclusion constraint "no_overlap"
+DETAIL:  Key (room_id, daterange(checkin, checkout))=(1, [2026-03-10,2026-03-14)) conflicts with key (room_id, daterange(checkin, checkout))=(1, [2026-03-12,2026-03-15)).
+ROLLBACK TO s;
+ROLLBACK
+ROLLBACK;
+ROLLBACK

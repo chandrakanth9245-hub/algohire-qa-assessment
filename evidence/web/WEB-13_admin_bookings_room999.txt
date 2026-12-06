@@ -1,0 +1,27 @@
+# WEB-13_admin_bookings_room999
+# Captured: 2026-12-06 14:14:32 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+# Note: admin view of booking made for a room that does not exist
+
+## REQUEST
+GET https://automationintesting.online/ui-api/booking?roomid=999
+Content-Type: application/json
+Accept: application/json
+Cookie: token=***MASKED***
+
+## RESPONSE
+HTTP 200 OK  (elapsed 145 ms)
+Date: Sun, 06 Dec 2026 08:44:32 GMT
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+x-railway-request-id: xM1CYzI9TKSxGpKVYqdHTg
+x-railway-edge: iad1
+x-hikari-trace: iad1.dh1s
+cf-cache-status: DYNAMIC
+Content-Encoding: gzip
+CF-RAY: a65a025bca763928-IAD
+alt-svc: h3=":443"; ma=86400
+
+{"bookings":[{"bookingdates":{"checkin":"2027-09-01","checkout":"2027-09-03"},"bookingid":32,"depositpaid":false,"firstname":"Testy","lastname":"Qaexample","roomid":999}]}

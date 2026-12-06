@@ -1,0 +1,21 @@
+# API-NEG-02_delete_again
+# Captured: 2026-12-06 14:12:02 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+# Note: delete already-deleted booking
+
+## REQUEST
+DELETE https://restful-booker.herokuapp.com/booking/502
+Content-Type: application/json
+Accept: application/json
+Cookie: token=***MASKED***
+
+## RESPONSE
+HTTP 405 Method Not Allowed  (elapsed 1951 ms)
+Content-Length: 18
+Content-Type: text/plain; charset=utf-8
+Date: Sun, 06 Dec 2026 08:42:02 GMT
+Etag: W/"12-UGJMK66P4abaBlq0vKHJaCKuGCA"
+Server: Heroku
+Via: 1.1 heroku-router
+X-Powered-By: Express
+
+Method Not Allowed

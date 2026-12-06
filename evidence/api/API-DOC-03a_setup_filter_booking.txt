@@ -1,0 +1,22 @@
+# API-DOC-03a_setup_filter_booking
+# Captured: 2026-12-06 14:13:15 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+# Note: setup for checkin/checkout filter check
+
+## REQUEST
+POST https://restful-booker.herokuapp.com/booking
+Content-Type: application/json
+Accept: application/json
+
+{"firstname": "Filtertesty", "lastname": "Qaexample", "totalprice": 200, "depositpaid": true, "bookingdates": {"checkin": "2031-05-15", "checkout": "2031-05-18"}, "additionalneeds": "None"}
+
+## RESPONSE
+HTTP 200 OK  (elapsed 1800 ms)
+Content-Length: 204
+Content-Type: application/json; charset=utf-8
+Date: Sun, 06 Dec 2026 08:43:15 GMT
+Etag: W/"cc-LagTZdGRuO9NfQKCQxjaQDpC8X0"
+Server: Heroku
+Via: 1.1 heroku-router
+X-Powered-By: Express
+
+{"bookingid":1319,"booking":{"firstname":"Filtertesty","lastname":"Qaexample","totalprice":200,"depositpaid":true,"bookingdates":{"checkin":"2031-05-15","checkout":"2031-05-18"},"additionalneeds":"None"}}

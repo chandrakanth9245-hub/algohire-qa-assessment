@@ -1,0 +1,22 @@
+# API-NEG-06_accept_text_plain
+# Captured: 2026-12-06 14:12:58 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+# Note: unsupported Accept header
+
+## REQUEST
+POST https://restful-booker.herokuapp.com/booking
+Content-Type: application/json
+Accept: text/plain
+
+{"firstname": "Testy", "lastname": "QA", "totalprice": 200, "depositpaid": true, "bookingdates": {"checkin": "2027-02-10", "checkout": "2027-02-12"}, "additionalneeds": "None"}
+
+## RESPONSE
+HTTP 418 I'm a teapot  (elapsed 2013 ms)
+Content-Length: 12
+Content-Type: text/plain; charset=utf-8
+Date: Sun, 06 Dec 2026 08:42:58 GMT
+Etag: W/"c-2UDTmC4hdG5PUA+z8oDkrgejuV8"
+Server: Heroku
+Via: 1.1 heroku-router
+X-Powered-By: Express
+
+I'm a Teapot

@@ -1,0 +1,23 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-SUMMARY one-row-per-issue count
+SELECT 'A01 duplicate room_number' AS rule, COUNT(*) FROM (SELECT room_number FROM rooms GROUP BY 1 HAVING COUNT(*)>1) x
+UNION ALL SELECT 'A02 null/zero price', COUNT(*) FROM rooms WHERE price_per_night IS NULL OR price_per_night<=0
+UNION ALL SELECT 'A06 checkout<checkin', COUNT(*) FROM bookings WHERE checkout<checkin
+UNION ALL SELECT 'A07 zero night', COUNT(*) FROM bookings WHERE checkout=checkin
+UNION ALL SELECT 'A09 orphan room', COUNT(*) FROM bookings b WHERE NOT EXISTS (SELECT 1 FROM rooms r WHERE r.id=b.room_id)
+UNION ALL SELECT 'A10 orphan guest', COUNT(*) FROM bookings b WHERE NOT EXISTS (SELECT 1 FROM guests g WHERE g.id=b.guest_id)
+UNION ALL SELECT 'A11 orphan payment', COUNT(*) FROM payments p WHERE NOT EXISTS (SELECT 1 FROM bookings b WHERE b.id=p.booking_id)
+UNION ALL SELECT 'A12 orphan message', COUNT(*) FROM messages m WHERE NOT EXISTS (SELECT 1 FROM guests g WHERE g.id=m.guest_id);
+           rule            | count 
+---------------------------+-------
+ A01 duplicate room_number |     1
+ A02 null/zero price       |     2
+ A06 checkout<checkin      |     1
+ A07 zero night            |     1
+ A09 orphan room           |     1
+ A10 orphan guest          |     1
+ A11 orphan payment        |     1
+ A12 orphan message        |     1
+(8 rows)
+

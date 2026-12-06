@@ -1,0 +1,9 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-A07 zero-night stay (checkin = checkout) that still has a price
+SELECT id, room_id, checkin, checkout, totalprice, status FROM bookings WHERE checkout = checkin;
+ id | room_id |  checkin   |  checkout  | totalprice |  status   
+----+---------+------------+------------+------------+-----------
+  4 |       3 | 2026-03-20 | 2026-03-20 |       3800 | confirmed
+(1 row)
+

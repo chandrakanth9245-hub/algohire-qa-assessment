@@ -1,0 +1,9 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-A11 payments for a booking that does not exist
+SELECT p.* FROM payments p LEFT JOIN bookings b ON b.id = p.booking_id WHERE b.id IS NULL;
+ id | booking_id | amount |  kind  |  status  |       paid_at       
+----+------------+--------+--------+----------+---------------------
+  7 |         15 |   4000 | charge | captured | 2026-02-24 13:00:00
+(1 row)
+

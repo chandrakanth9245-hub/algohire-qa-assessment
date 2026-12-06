@@ -1,0 +1,27 @@
+# WEB-16_message_count
+# Captured: 2026-12-06 14:14:32 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+
+
+## REQUEST
+GET https://automationintesting.online/ui-api/message/count
+Content-Type: application/json
+Accept: application/json
+Cookie: token=***MASKED***
+
+## RESPONSE
+HTTP 200 OK  (elapsed 171 ms)
+Date: Sun, 06 Dec 2026 08:44:32 GMT
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+x-railway-request-id: jJEZLHLJTYCr1kL263j4Ww
+x-railway-edge: iad1
+x-hikari-trace: iad1.dh1s
+cf-cache-status: DYNAMIC
+Content-Encoding: gzip
+CF-RAY: a65a025ecdf4eb77-IAD
+alt-svc: h3=":443"; ma=86400
+
+{"count":51}

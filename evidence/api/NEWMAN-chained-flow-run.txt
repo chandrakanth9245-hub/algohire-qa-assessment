@@ -1,0 +1,84 @@
+# newman run of api/collection.json - folder 01 chained flow - 2026-12-06 14:18:18 IST - newman 6.2.3, creds passed via --env-var (not stored)
+(node:1916029) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+Restful-booker - Algohire QA take-home (S. Chandrakanth)
+
+❏ 01 Chained flow (token -> create -> read -> put -> patch -> search -> delete -> 404)
+↳ C1 Health check - GET /ping
+  GET https://restful-booker.herokuapp.com/ping [201 Created, 747B, 1826ms]
+  ✓  status 201 (actual API behaviour; docs say 200 OK - see DOC-01)
+  ✓  body is 'Created'
+  ✓  response time < 3000 ms
+
+↳ C2 Create token - POST /auth
+  POST https://restful-booker.herokuapp.com/auth [200 OK, 770B, 441ms]
+  ✓  status 200
+  ✓  header Content-Type is JSON
+  ✓  body has a non-empty token (and no 'reason')
+  ✓  response time < 3000 ms
+
+↳ C3 Create booking - POST /booking
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 946B, 440ms]
+  ✓  status 200
+  ✓  header Content-Type is JSON
+  ✓  bookingid is a positive number
+  ✓  echoed booking equals what we sent
+  ✓  response time < 3000 ms
+
+↳ C4 Read booking back - GET /booking/{{bookingid}}
+  GET https://restful-booker.herokuapp.com/booking/3964 [200 OK, 917B, 440ms]
+  ✓  status 200
+  ✓  stored data matches created data
+  ✓  schema: all documented fields present
+  ✓  response time < 3000 ms
+
+↳ C5 Full update (Cookie token) - PUT /booking/{{bookingid}}
+  PUT https://restful-booker.herokuapp.com/booking/3964 [200 OK, 929B, 442ms]
+  ✓  status 200
+  ✓  all fields replaced
+  ✓  response time < 3000 ms
+
+↳ C6 Partial update (Basic auth) - PATCH /booking/{{bookingid}}
+  PATCH https://restful-booker.herokuapp.com/booking/3964 [200 OK, 930B, 440ms]
+  ✓  status 200 with Basic auth (2nd documented auth method)
+  ✓  only additionalneeds changed, PUT values kept
+  ✓  response time < 3000 ms
+
+↳ C7 Search by name finds it - GET /booking?firstname=
+  GET https://restful-booker.herokuapp.com/booking?firstname=Testy900900&lastname=QAUpdated [200 OK, 771B, 442ms]
+  ✓  status 200
+  ✓  result contains our bookingid
+  ✓  response time < 3000 ms
+
+↳ C8 Delete booking - DELETE /booking/{{bookingid}}
+  DELETE https://restful-booker.herokuapp.com/booking/3964 [201 Created, 755B, 441ms]
+  ✓  status 201 (API returns 201 Created for a delete; documented, but 200/204 is the HTTP norm)
+  ✓  response time < 3000 ms
+
+↳ C9 Confirm it is gone - GET /booking/{{bookingid}}
+  GET https://restful-booker.herokuapp.com/booking/3964 [404 Not Found, 755B, 442ms]
+  ✓  status 404 after delete
+  ✓  body says Not Found
+  ✓  response time < 3000 ms
+
+┌─────────────────────────┬─────────────────────┬─────────────────────┐
+│                         │            executed │              failed │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│              iterations │                   1 │                   0 │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│                requests │                   9 │                   0 │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│            test-scripts │                   9 │                   0 │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│      prerequest-scripts │                   1 │                   0 │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│              assertions │                  30 │                   0 │
+├─────────────────────────┴─────────────────────┴─────────────────────┤
+│ total run duration: 5.5s                                            │
+├─────────────────────────────────────────────────────────────────────┤
+│ total data received: 816B (approx)                                  │
+├─────────────────────────────────────────────────────────────────────┤
+│ average response time: 594ms [min: 440ms, max: 1826ms, s.d.: 435ms] │
+└─────────────────────────────────────────────────────────────────────┘

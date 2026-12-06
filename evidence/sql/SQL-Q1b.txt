@@ -1,0 +1,17 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-Q1b same query with exact-case status filter (shows the casing trap)
+SELECT r.id AS room_id, COUNT(b.id) AS confirmed_bookings, COALESCE(SUM(b.totalprice),0) AS total_booked_value
+FROM rooms r LEFT JOIN bookings b ON b.room_id = r.id AND b.status = 'confirmed'
+GROUP BY r.id ORDER BY r.id;
+ room_id | confirmed_bookings | total_booked_value 
+---------+--------------------+--------------------
+       1 |                  2 |              17500
+       2 |                  3 |              28000
+       3 |                  1 |               3800
+       4 |                  1 |              19500
+       5 |                  0 |                  0
+       6 |                  1 |               4000
+       7 |                  0 |                  0
+(7 rows)
+

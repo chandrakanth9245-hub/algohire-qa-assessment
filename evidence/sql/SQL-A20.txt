@@ -1,0 +1,14 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-A20 totalprice does not equal nights x price_per_night
+SELECT b.id, b.room_id, b.checkin, b.checkout, (b.checkout - b.checkin) AS nights, r.price_per_night,
+       (b.checkout - b.checkin) * r.price_per_night AS expected_total, b.totalprice, b.totalprice - (b.checkout - b.checkin) * r.price_per_night AS difference
+FROM bookings b JOIN rooms r ON r.id = b.room_id
+WHERE b.totalprice IS DISTINCT FROM (b.checkout - b.checkin) * r.price_per_night ORDER BY b.id;
+ id | room_id |  checkin   |  checkout  | nights | price_per_night | expected_total | totalprice | difference 
+----+---------+------------+------------+--------+-----------------+----------------+------------+------------
+  3 |       2 | 2026-03-05 | 2026-03-03 |     -2 |            4000 |          -8000 |       8000 |      16000
+  4 |       3 | 2026-03-20 | 2026-03-20 |      0 |            3800 |              0 |       3800 |       3800
+  8 |       4 | 2026-03-25 | 2026-03-28 |      3 |            6500 |          19500 |      21000 |       1500
+(3 rows)
+

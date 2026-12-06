@@ -1,0 +1,11 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-A13 inconsistent status values (casing)
+SELECT status, COUNT(*) AS n, ARRAY_AGG(id ORDER BY id) AS booking_ids FROM bookings GROUP BY status ORDER BY status;
+  status   | n |      booking_ids      
+-----------+---+-----------------------
+ Confirmed | 1 | {8}
+ cancelled | 1 | {9}
+ confirmed | 9 | {1,2,3,4,5,6,7,10,11}
+(3 rows)
+

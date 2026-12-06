@@ -1,0 +1,10 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-A14 duplicate payments (same booking, amount, time)
+SELECT booking_id, amount, paid_at, COUNT(*) AS n, ARRAY_AGG(id ORDER BY id) AS payment_ids
+FROM payments WHERE status = 'captured' GROUP BY booking_id, amount, paid_at HAVING COUNT(*) > 1;
+ booking_id | amount |       paid_at       | n | payment_ids 
+------------+--------+---------------------+---+-------------
+          2 |   7500 | 2026-02-03 11:31:00 | 2 | {2,3}
+(1 row)
+

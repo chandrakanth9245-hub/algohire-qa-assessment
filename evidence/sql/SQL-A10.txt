@@ -1,0 +1,9 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-A10 bookings pointing to a guest that does not exist
+SELECT b.id, b.room_id, b.guest_id FROM bookings b LEFT JOIN guests g ON g.id = b.guest_id WHERE g.id IS NULL;
+ id | room_id | guest_id 
+----+---------+----------
+  7 |       2 |       42
+(1 row)
+

@@ -1,0 +1,10 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-A01 duplicate room numbers
+SELECT room_number, COUNT(*) AS n, ARRAY_AGG(id ORDER BY id) AS room_ids, ARRAY_AGG(room_type ORDER BY id) AS types
+FROM rooms GROUP BY room_number HAVING COUNT(*) > 1;
+ room_number | n | room_ids |      types      
+-------------+---+----------+-----------------
+ 101         | 2 | {1,6}    | {Single,Double}
+(1 row)
+

@@ -1,0 +1,3665 @@
+{
+ "collection": {
+  "item": [
+   {
+    "id": "2df5bd71-6bd9-4e0f-8464-8fff58f27053",
+    "name": "01 Chained flow (token -> create -> read -> put -> patch -> search -> delete -> 404)",
+    "item": [
+     {
+      "id": "1b55cb3f-424d-46ce-8090-fbbb256d08ae",
+      "name": "C1 Health check - GET /ping",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "ping"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "method": "GET"
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "4d835d20-2896-436e-bf39-18f75d6f5c86",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"status 201 (actual API behaviour; docs say 200 OK - see DOC-01)\", () => pm.response.to.have.status(201));",
+          "pm.test(\"body is 'Created'\", () => pm.expect(pm.response.text()).to.eql(\"Created\"));",
+          "pm.test(\"response time < \" + pm.environment.get(\"maxResponseMs\") + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxResponseMs\") || 3000)));"
+         ],
+         "_lastExecutionId": "d0642063-3423-49e6-99b8-c3d18cc34caf"
+        }
+       }
+      ]
+     },
+     {
+      "id": "6ce3d081-c151-4348-8f71-e77c4b35ed3c",
+      "name": "C2 Create token - POST /auth",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "auth"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Content-Type",
+         "value": "application/json"
+        },
+        {
+         "key": "Accept",
+         "value": "application/json"
+        }
+       ],
+       "method": "POST",
+       "body": {
+        "mode": "raw",
+        "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+        "options": {
+         "raw": {
+          "language": "json"
+         }
+        }
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "prerequest",
+        "script": {
+         "id": "9ff75552-723a-4270-bdd3-abbfa1761380",
+         "type": "text/javascript",
+         "exec": [
+          "// unique test data per run so reruns never collide with other testers' data",
+          "pm.environment.set(\"firstname\", \"Testy\" + Date.now().toString().slice(-6));",
+          "pm.environment.set(\"checkin\", \"2027-01-10\"); pm.environment.set(\"checkout\", \"2027-01-13\");"
+         ],
+         "_lastExecutionId": "2b5a5853-471c-43b8-bd98-e427ed73d981"
+        }
+       },
+       {
+        "listen": "test",
+        "script": {
+         "id": "a354ee7c-14c1-4c41-9ff1-e816a079e77f",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+          "pm.test(\"header Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+          "const body = pm.response.json();",
+          "pm.test(\"body has a non-empty token (and no 'reason')\", () => { pm.expect(body.token).to.be.a(\"string\").and.not.empty; pm.expect(body).to.not.have.property(\"reason\"); });",
+          "pm.environment.set(\"token\", body.token);",
+          "pm.test(\"response time < \" + pm.environment.get(\"maxResponseMs\") + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxResponseMs\") || 3000)));"
+         ],
+         "_lastExecutionId": "5bfcc977-bd3d-4264-9539-18ae2aedb146"
+        }
+       }
+      ]
+     },
+     {
+      "id": "acf97651-c5a0-435b-adab-80216c1ce9f9",
+      "name": "C3 Create booking - POST /booking",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Content-Type",
+         "value": "application/json"
+        },
+        {
+         "key": "Accept",
+         "value": "application/json"
+        }
+       ],
+       "method": "POST",
+       "body": {
+        "mode": "raw",
+        "raw": "{\n  \"firstname\": \"{{firstname}}\",\n  \"lastname\": \"QA\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+        "options": {
+         "raw": {
+          "language": "json"
+         }
+        }
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "96706e5d-c34f-46d8-8fc1-d86044c2bb83",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+          "pm.test(\"header Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+          "const b = pm.response.json();",
+          "pm.test(\"bookingid is a positive number\", () => pm.expect(b.bookingid).to.be.a(\"number\").above(0));",
+          "pm.test(\"echoed booking equals what we sent\", () => {",
+          "  pm.expect(b.booking.firstname).to.eql(pm.environment.get(\"firstname\"));",
+          "  pm.expect(b.booking.totalprice).to.eql(150);",
+          "  pm.expect(b.booking.depositpaid).to.eql(true);",
+          "  pm.expect(b.booking.bookingdates).to.eql({checkin: pm.environment.get(\"checkin\"), checkout: pm.environment.get(\"checkout\")});",
+          "});",
+          "pm.environment.set(\"bookingid\", b.bookingid);",
+          "pm.test(\"response time < \" + pm.environment.get(\"maxResponseMs\") + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxResponseMs\") || 3000)));"
+         ],
+         "_lastExecutionId": "f5cd0705-a5b7-42fc-a887-e4dab615ad70"
+        }
+       }
+      ]
+     },
+     {
+      "id": "39aa5d8f-cfea-47dc-b3c3-29584eb122bf",
+      "name": "C4 Read booking back - GET /booking/{{bookingid}}",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking",
+         "{{bookingid}}"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Accept",
+         "value": "application/json"
+        }
+       ],
+       "method": "GET"
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "f24bb533-4de1-4369-8229-f81baea6bace",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+          "const b = pm.response.json();",
+          "pm.test(\"stored data matches created data\", () => { pm.expect(b.firstname).to.eql(pm.environment.get(\"firstname\")); pm.expect(b.lastname).to.eql(\"QA\"); pm.expect(b.bookingdates.checkout).to.eql(pm.environment.get(\"checkout\")); });",
+          "pm.test(\"schema: all documented fields present\", () => pm.expect(b).to.have.all.keys(\"firstname\",\"lastname\",\"totalprice\",\"depositpaid\",\"bookingdates\",\"additionalneeds\"));",
+          "pm.test(\"response time < \" + pm.environment.get(\"maxResponseMs\") + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxResponseMs\") || 3000)));"
+         ],
+         "_lastExecutionId": "3b73667f-a08e-429a-a0d3-575edb424710"
+        }
+       }
+      ]
+     },
+     {
+      "id": "cca1c7df-0c40-480d-844a-bfd4767cee34",
+      "name": "C5 Full update (Cookie token) - PUT /booking/{{bookingid}}",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking",
+         "{{bookingid}}"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Content-Type",
+         "value": "application/json"
+        },
+        {
+         "key": "Accept",
+         "value": "application/json"
+        },
+        {
+         "key": "Cookie",
+         "value": "token={{token}}"
+        }
+       ],
+       "method": "PUT",
+       "body": {
+        "mode": "raw",
+        "raw": "{\n  \"firstname\": \"{{firstname}}\",\n  \"lastname\": \"QAUpdated\",\n  \"totalprice\": 300,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-10\",\n    \"checkout\": \"2027-01-14\"\n  },\n  \"additionalneeds\": \"Late checkout\"\n}",
+        "options": {
+         "raw": {
+          "language": "json"
+         }
+        }
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "9ca4cb59-5cb4-4a19-890a-178f808c4f69",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+          "const b = pm.response.json();",
+          "pm.test(\"all fields replaced\", () => { pm.expect(b.lastname).to.eql(\"QAUpdated\"); pm.expect(b.totalprice).to.eql(300); pm.expect(b.depositpaid).to.eql(false); pm.expect(b.bookingdates.checkout).to.eql(\"2027-01-14\"); });",
+          "pm.test(\"response time < \" + pm.environment.get(\"maxResponseMs\") + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxResponseMs\") || 3000)));"
+         ],
+         "_lastExecutionId": "08499cb6-8c11-4387-8c88-3a8b25dfaf35"
+        }
+       }
+      ]
+     },
+     {
+      "id": "2fcc342d-48a5-49f2-8763-7cbf8f4f991d",
+      "name": "C6 Partial update (Basic auth) - PATCH /booking/{{bookingid}}",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking",
+         "{{bookingid}}"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Content-Type",
+         "value": "application/json"
+        },
+        {
+         "key": "Accept",
+         "value": "application/json"
+        }
+       ],
+       "method": "PATCH",
+       "body": {
+        "mode": "raw",
+        "raw": "{\n  \"additionalneeds\": \"Airport pickup\"\n}",
+        "options": {
+         "raw": {
+          "language": "json"
+         }
+        }
+       },
+       "auth": {
+        "type": "basic",
+        "basic": [
+         {
+          "type": "string",
+          "value": "{{username}}",
+          "key": "username"
+         },
+         {
+          "type": "string",
+          "value": "{{password}}",
+          "key": "password"
+         }
+        ]
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "313b9b8d-ffad-4561-a771-a512cf383b19",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"status 200 with Basic auth (2nd documented auth method)\", () => pm.response.to.have.status(200));",
+          "const b = pm.response.json();",
+          "pm.test(\"only additionalneeds changed, PUT values kept\", () => { pm.expect(b.additionalneeds).to.eql(\"Airport pickup\"); pm.expect(b.lastname).to.eql(\"QAUpdated\"); pm.expect(b.totalprice).to.eql(300); });",
+          "pm.test(\"response time < \" + pm.environment.get(\"maxResponseMs\") + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxResponseMs\") || 3000)));"
+         ],
+         "_lastExecutionId": "0ff7563b-aa86-49f0-9419-2c84dff62a0e"
+        }
+       }
+      ]
+     },
+     {
+      "id": "639cb979-fb6a-41cd-a392-db2d0131bd03",
+      "name": "C7 Search by name finds it - GET /booking?firstname=",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [
+         {
+          "key": "firstname",
+          "value": "{{firstname}}"
+         },
+         {
+          "key": "lastname",
+          "value": "QAUpdated"
+         }
+        ],
+        "variable": []
+       },
+       "method": "GET"
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "1b6ef4ed-8bde-432d-9b77-423537c6adc0",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+          "const ids = pm.response.json().map(x => x.bookingid);",
+          "pm.test(\"result contains our bookingid\", () => pm.expect(ids).to.include(Number(pm.environment.get(\"bookingid\"))));",
+          "pm.test(\"response time < \" + pm.environment.get(\"maxResponseMs\") + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxResponseMs\") || 3000)));"
+         ],
+         "_lastExecutionId": "d54e3f9a-08a0-4d6b-9532-a3f7e806c83e"
+        }
+       }
+      ]
+     },
+     {
+      "id": "83ad87f2-6c62-434b-b51a-1e00d5b2ab04",
+      "name": "C8 Delete booking - DELETE /booking/{{bookingid}}",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking",
+         "{{bookingid}}"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Cookie",
+         "value": "token={{token}}"
+        }
+       ],
+       "method": "DELETE"
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "59350f83-a62c-41b0-bbe1-0693ee4f4b34",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"status 201 (API returns 201 Created for a delete; documented, but 200/204 is the HTTP norm)\", () => pm.response.to.have.status(201));",
+          "pm.test(\"response time < \" + pm.environment.get(\"maxResponseMs\") + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxResponseMs\") || 3000)));"
+         ],
+         "_lastExecutionId": "3a532484-648e-4ec5-80e5-24b2f8f94ec0"
+        }
+       }
+      ]
+     },
+     {
+      "id": "97a12c5a-de13-4a5d-accd-9ebf1efabbc0",
+      "name": "C9 Confirm it is gone - GET /booking/{{bookingid}}",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking",
+         "{{bookingid}}"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Accept",
+         "value": "application/json"
+        }
+       ],
+       "method": "GET"
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "8a045fd8-c942-4ef3-afca-5d7e7b2f0281",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"status 404 after delete\", () => pm.response.to.have.status(404));",
+          "pm.test(\"body says Not Found\", () => pm.expect(pm.response.text()).to.eql(\"Not Found\"));",
+          "pm.test(\"response time < \" + pm.environment.get(\"maxResponseMs\") + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxResponseMs\") || 3000)));"
+         ],
+         "_lastExecutionId": "4216dad0-702f-49e1-95f6-24a42487f6c4"
+        }
+       }
+      ]
+     }
+    ],
+    "event": []
+   },
+   {
+    "id": "bc8e6f7e-07c7-41a2-8f19-074eadae23da",
+    "name": "02 Auth & permission",
+    "item": [
+     {
+      "id": "1f79bc9f-3f47-4afd-8bd7-fe2b2762dc12",
+      "name": "A0 Setup: create booking for auth tests",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Content-Type",
+         "value": "application/json"
+        },
+        {
+         "key": "Accept",
+         "value": "application/json"
+        }
+       ],
+       "method": "POST",
+       "body": {
+        "mode": "raw",
+        "raw": "{\n  \"firstname\": \"Authtesty\",\n  \"lastname\": \"QA\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+        "options": {
+         "raw": {
+          "language": "json"
+         }
+        }
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "90fec9ea-a244-4387-a93d-223abf0970da",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+          "pm.environment.set(\"authBookingId\", pm.response.json().bookingid);"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "77a4ed32-3a0c-4f7f-a8a6-3834d04d7f62",
+      "name": "A1 Token with wrong password",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "auth"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Content-Type",
+         "value": "application/json"
+        },
+        {
+         "key": "Accept",
+         "value": "application/json"
+        }
+       ],
+       "method": "POST",
+       "body": {
+        "mode": "raw",
+        "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"not-the-password\"\n}",
+        "options": {
+         "raw": {
+          "language": "json"
+         }
+        }
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "c2372c18-70d9-431f-983f-61e70016bf6a",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"no token is issued\", () => pm.expect(pm.response.json()).to.not.have.property(\"token\"));",
+          "pm.test(\"reason = Bad credentials\", () => pm.expect(pm.response.json().reason).to.eql(\"Bad credentials\"));",
+          "pm.test(\"[KNOWN ISSUE DOC-02] failed login should be 401, API returns 200\", () => pm.response.to.have.status(401));"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "02a48428-cd05-4c03-af13-793aae9634a2",
+      "name": "A2 Token with empty body",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "auth"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Content-Type",
+         "value": "application/json"
+        },
+        {
+         "key": "Accept",
+         "value": "application/json"
+        }
+       ],
+       "method": "POST",
+       "body": {
+        "mode": "raw",
+        "raw": "{}",
+        "options": {
+         "raw": {
+          "language": "json"
+         }
+        }
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "48cab3b7-be83-40e1-a410-702e860f19f6",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"no token is issued\", () => pm.expect(pm.response.json()).to.not.have.property(\"token\"));",
+          "pm.test(\"[KNOWN ISSUE DOC-02] missing credentials should be 400/401, API returns 200\", () => pm.expect(pm.response.code).to.be.oneOf([400,401]));"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "6ab3f418-8976-44d4-a199-8fec9ea0ca4e",
+      "name": "A3 PUT with no credentials -> 403",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking",
+         "{{authBookingId}}"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Content-Type",
+         "value": "application/json"
+        },
+        {
+         "key": "Accept",
+         "value": "application/json"
+        }
+       ],
+       "method": "PUT",
+       "body": {
+        "mode": "raw",
+        "raw": "{\n  \"firstname\": \"{{firstname}}\",\n  \"lastname\": \"QA\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+        "options": {
+         "raw": {
+          "language": "json"
+         }
+        }
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "361fc485-093f-4dd9-bbf1-376d2a2408ac",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"status 403 Forbidden\", () => pm.response.to.have.status(403));"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "31756db9-27cd-470a-9b0c-5ad2c411d3e6",
+      "name": "A4 PATCH with wrong/expired token -> 403",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking",
+         "{{authBookingId}}"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Content-Type",
+         "value": "application/json"
+        },
+        {
+         "key": "Accept",
+         "value": "application/json"
+        },
+        {
+         "key": "Cookie",
+         "value": "token=abc123"
+        }
+       ],
+       "method": "PATCH",
+       "body": {
+        "mode": "raw",
+        "raw": "{\n  \"firstname\": \"Hacker\"\n}",
+        "options": {
+         "raw": {
+          "language": "json"
+         }
+        }
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "7ac0efae-8e16-49bd-8f0b-8c7ba0e0b8e3",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "9f90fe0f-77ec-4f15-b739-c368562e515b",
+      "name": "A5 PATCH with valid token sent as Bearer header (wrong place) -> 403",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking",
+         "{{authBookingId}}"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Content-Type",
+         "value": "application/json"
+        },
+        {
+         "key": "Accept",
+         "value": "application/json"
+        },
+        {
+         "key": "Authorization",
+         "value": "Bearer {{token}}"
+        }
+       ],
+       "method": "PATCH",
+       "body": {
+        "mode": "raw",
+        "raw": "{\n  \"firstname\": \"X\"\n}",
+        "options": {
+         "raw": {
+          "language": "json"
+         }
+        }
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "62f1e5b8-c68c-4b45-bea5-f10efd6b4039",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"token is only accepted as Cookie: token=..., so 403\", () => pm.response.to.have.status(403));"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "0b4820c8-6b6b-4852-9682-363c700576dd",
+      "name": "A6 PATCH with wrong Basic credentials -> 403",
+      "request": {
+       "description": {
+        "content": "Basic admin:nope (deliberately wrong, not a secret)",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking",
+         "{{authBookingId}}"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Content-Type",
+         "value": "application/json"
+        },
+        {
+         "key": "Accept",
+         "value": "application/json"
+        },
+        {
+         "key": "Authorization",
+         "value": "Basic YWRtaW46bm9wZQ=="
+        }
+       ],
+       "method": "PATCH",
+       "body": {
+        "mode": "raw",
+        "raw": "{\n  \"firstname\": \"X\"\n}",
+        "options": {
+         "raw": {
+          "language": "json"
+         }
+        }
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "a06f6159-e444-4eb8-a5e6-e6af17f1e782",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "15aee68a-6568-47fa-a500-83e9de02566d",
+      "name": "A7 GET booking needs no auth (read is public)",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking",
+         "{{authBookingId}}"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Accept",
+         "value": "application/json"
+        }
+       ],
+       "method": "GET"
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "c2402195-e708-4b3b-9de6-35423af789ad",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"status 200 without credentials - guest names readable by anyone (PO question)\", () => pm.response.to.have.status(200));"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "591028c5-305b-4105-8b1b-9b0d18e40aac",
+      "name": "A8 DELETE with Basic auth -> 201 (cleanup)",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking",
+         "{{authBookingId}}"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "method": "DELETE",
+       "auth": {
+        "type": "basic",
+        "basic": [
+         {
+          "type": "string",
+          "value": "{{username}}",
+          "key": "username"
+         },
+         {
+          "type": "string",
+          "value": "{{password}}",
+          "key": "password"
+         }
+        ]
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "88467b1f-f3f8-452b-8573-33e7867330bb",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"status 201\", () => pm.response.to.have.status(201));"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "bbcda516-9821-4476-b21b-0d1a236568fd",
+      "name": "A9 DELETE same booking again -> should be 404",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking",
+         "{{authBookingId}}"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "method": "DELETE",
+       "auth": {
+        "type": "basic",
+        "basic": [
+         {
+          "type": "string",
+          "value": "{{username}}",
+          "key": "username"
+         },
+         {
+          "type": "string",
+          "value": "{{password}}",
+          "key": "password"
+         }
+        ]
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "ab598663-172c-4682-a243-0bfd168c7b48",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"[KNOWN ISSUE API-04] deleting a non-existent booking should be 404, API returns 405\", () => pm.response.to.have.status(404));"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "event": []
+   },
+   {
+    "id": "4a3b4bac-dd04-46a6-9a69-8f241e035f61",
+    "name": "03 Negative, edge & doc mismatch",
+    "item": [
+     {
+      "id": "0393daae-12d6-461f-b612-8053a6035fa7",
+      "name": "N1 Missing required field lastname",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Content-Type",
+         "value": "application/json"
+        },
+        {
+         "key": "Accept",
+         "value": "application/json"
+        }
+       ],
+       "method": "POST",
+       "body": {
+        "mode": "raw",
+        "raw": "{\n  \"firstname\": \"Edgetesty\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+        "options": {
+         "raw": {
+          "language": "json"
+         }
+        }
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "82a52912-cd29-4de0-95ba-026335fcb033",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"[KNOWN BUG API-01] missing field should be 400, API returns 500\", () => pm.response.to.have.status(400));"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "874d1b36-ecf5-4c8f-b891-fb7e474e4cde",
+      "name": "N2 Malformed JSON",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Content-Type",
+         "value": "application/json"
+        },
+        {
+         "key": "Accept",
+         "value": "application/json"
+        }
+       ],
+       "method": "POST",
+       "body": {
+        "mode": "raw",
+        "raw": "{\"firstname\":\"Testy\",",
+        "options": {
+         "raw": {
+          "language": "json"
+         }
+        }
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "84fe6c00-b73e-447e-a3fa-0bad26d5beba",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "c90d442b-77e2-47fd-9820-5765246b07b3",
+      "name": "N3 Unsupported Accept header",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Content-Type",
+         "value": "application/json"
+        },
+        {
+         "key": "Accept",
+         "value": "text/plain"
+        }
+       ],
+       "method": "POST",
+       "body": {
+        "mode": "raw",
+        "raw": "{\n  \"firstname\": \"Edgetesty\",\n  \"lastname\": \"QA\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+        "options": {
+         "raw": {
+          "language": "json"
+         }
+        }
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "c506dec1-00a1-404c-a472-7002a372a1d9",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"API answers 418 I'm a Teapot (undocumented); 406 is the HTTP norm\", () => pm.expect(pm.response.code).to.eql(406));"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "4f8bea8a-e564-4ea4-be22-2844bc302dae",
+      "name": "N4 Checkout before checkin",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Content-Type",
+         "value": "application/json"
+        },
+        {
+         "key": "Accept",
+         "value": "application/json"
+        }
+       ],
+       "method": "POST",
+       "body": {
+        "mode": "raw",
+        "raw": "{\n  \"firstname\": \"Edgetesty\",\n  \"lastname\": \"QA\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-03-05\",\n    \"checkout\": \"2027-03-03\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+        "options": {
+         "raw": {
+          "language": "json"
+         }
+        }
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "d613ec54-47dd-44e7-94a1-6bb42bdcd884",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"[KNOWN BUG API-02] impossible date range should be rejected (4xx)\", () => pm.expect(pm.response.code).to.be.within(400,499));",
+          "// clean up the booking this negative/edge test created (keeps the shared env tidy)",
+          "const id = pm.response.code === 200 && pm.response.json().bookingid;",
+          "if (id) { pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/booking/\" + id, method: \"DELETE\",",
+          "  header: { Authorization: \"Basic \" + btoa(pm.environment.get(\"username\") + \":\" + pm.environment.get(\"password\")) } }, () => {}); }"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "28d48bc1-fad8-493c-9557-d833b80c6b3a",
+      "name": "N5 Impossible calendar date 2027-02-30",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Content-Type",
+         "value": "application/json"
+        },
+        {
+         "key": "Accept",
+         "value": "application/json"
+        }
+       ],
+       "method": "POST",
+       "body": {
+        "mode": "raw",
+        "raw": "{\n  \"firstname\": \"Edgetesty\",\n  \"lastname\": \"QA\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-02-30\",\n    \"checkout\": \"2027-02-31\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+        "options": {
+         "raw": {
+          "language": "json"
+         }
+        }
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "3aaafc3d-b88d-4a5b-a75f-fc822d796c16",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"[KNOWN BUG API-03] invalid date should be rejected, not silently rolled to March\", () => pm.expect(pm.response.code).to.be.within(400,499));",
+          "if (pm.response.code === 200) console.log(\"stored dates:\", JSON.stringify(pm.response.json().booking.bookingdates));",
+          "// clean up the booking this negative/edge test created (keeps the shared env tidy)",
+          "const id = pm.response.code === 200 && pm.response.json().bookingid;",
+          "if (id) { pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/booking/\" + id, method: \"DELETE\",",
+          "  header: { Authorization: \"Basic \" + btoa(pm.environment.get(\"username\") + \":\" + pm.environment.get(\"password\")) } }, () => {}); }"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "4f07dded-2cd3-4ebb-ad91-1efe33470e85",
+      "name": "N6 totalprice as text",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Content-Type",
+         "value": "application/json"
+        },
+        {
+         "key": "Accept",
+         "value": "application/json"
+        }
+       ],
+       "method": "POST",
+       "body": {
+        "mode": "raw",
+        "raw": "{\n  \"firstname\": \"Edgetesty\",\n  \"lastname\": \"QA\",\n  \"totalprice\": \"abc\",\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+        "options": {
+         "raw": {
+          "language": "json"
+         }
+        }
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "7e4757f9-8e64-488a-a5b9-6f539bf89558",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"[KNOWN BUG API-05] non-numeric price should be 400 (API stores null)\", () => pm.expect(pm.response.code).to.be.within(400,499));",
+          "// clean up the booking this negative/edge test created (keeps the shared env tidy)",
+          "const id = pm.response.code === 200 && pm.response.json().bookingid;",
+          "if (id) { pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/booking/\" + id, method: \"DELETE\",",
+          "  header: { Authorization: \"Basic \" + btoa(pm.environment.get(\"username\") + \":\" + pm.environment.get(\"password\")) } }, () => {}); }"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "56d969bb-6b04-48ad-8113-ff7be2f2f7ee",
+      "name": "N7 GET non-existent booking -> 404",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking",
+         "999999999"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Accept",
+         "value": "application/json"
+        }
+       ],
+       "method": "GET"
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "0f645a41-1532-479b-b965-e6e6c94a4898",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "f19e84ac-b07f-42c0-8b9f-c0f6ab8316cc",
+      "name": "N8 PATCH non-existent booking with valid token",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking",
+         "999999999"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Content-Type",
+         "value": "application/json"
+        },
+        {
+         "key": "Accept",
+         "value": "application/json"
+        },
+        {
+         "key": "Cookie",
+         "value": "token={{token}}"
+        }
+       ],
+       "method": "PATCH",
+       "body": {
+        "mode": "raw",
+        "raw": "{\n  \"firstname\": \"X\"\n}",
+        "options": {
+         "raw": {
+          "language": "json"
+         }
+        }
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "1886cfde-9e89-45fb-83fc-41a24a3153e0",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"[KNOWN ISSUE API-04] should be 404, API returns 405 Method Not Allowed\", () => pm.response.to.have.status(404));"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "41c78b81-2837-4cf6-a1b9-6b083bd21185",
+      "name": "E1 Filter setup: booking with known checkin",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Content-Type",
+         "value": "application/json"
+        },
+        {
+         "key": "Accept",
+         "value": "application/json"
+        }
+       ],
+       "method": "POST",
+       "body": {
+        "mode": "raw",
+        "raw": "{\n  \"firstname\": \"Filtertesty{{$randomInt}}\",\n  \"lastname\": \"QA\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2031-05-15\",\n    \"checkout\": \"2031-05-18\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+        "options": {
+         "raw": {
+          "language": "json"
+         }
+        }
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "745f889d-8f3f-4cbd-8e8d-07f80ad107cf",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+          "const r = pm.response.json(); pm.environment.set(\"filterId\", r.bookingid); pm.environment.set(\"filterName\", r.booking.firstname);"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "5384c2d9-f7c7-474b-bf80-5c926d498e4d",
+      "name": "E2 Filter checkin = exact checkin date (docs: >=)",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [
+         {
+          "key": "firstname",
+          "value": "{{filterName}}"
+         },
+         {
+          "key": "checkin",
+          "value": "2031-05-15"
+         }
+        ],
+        "variable": []
+       },
+       "method": "GET"
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "f156dbed-d278-4e87-afa4-41a794501085",
+         "type": "text/javascript",
+         "exec": [
+          "const ids = pm.response.json().map(x => x.bookingid);",
+          "pm.test(\"[KNOWN DOC MISMATCH DOC-03] docs say checkin >= date, so booking with that exact checkin should be returned\", () => pm.expect(ids).to.include(Number(pm.environment.get(\"filterId\"))));"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "2308c8d0-13d1-4a31-9390-1aa0710afa0d",
+      "name": "E3 Filter checkout = exact checkout date (docs: >=)",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [
+         {
+          "key": "firstname",
+          "value": "{{filterName}}"
+         },
+         {
+          "key": "checkout",
+          "value": "2031-05-18"
+         }
+        ],
+        "variable": []
+       },
+       "method": "GET"
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "cfa96c92-0770-42c0-9fe4-b27ed6583681",
+         "type": "text/javascript",
+         "exec": [
+          "const ids = pm.response.json().map(x => x.bookingid);",
+          "pm.test(\"checkout filter is inclusive as documented\", () => pm.expect(ids).to.include(Number(pm.environment.get(\"filterId\"))));"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "9aef00c5-caf4-498d-897f-bec66975773d",
+      "name": "E4 Cleanup filter booking",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking",
+         "{{filterId}}"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "method": "DELETE",
+       "auth": {
+        "type": "basic",
+        "basic": [
+         {
+          "type": "string",
+          "value": "{{username}}",
+          "key": "username"
+         },
+         {
+          "type": "string",
+          "value": "{{password}}",
+          "key": "password"
+         }
+        ]
+       }
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "f15c7f71-c6fb-4938-8034-8e3c7e8014ce",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"status 201\", () => pm.response.to.have.status(201));"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "75211e8b-cf15-420f-8c93-b55416bd4749",
+      "name": "E5 XML response via Accept header",
+      "request": {
+       "description": {
+        "content": "",
+        "type": "text/plain"
+       },
+       "url": {
+        "path": [
+         "booking",
+         "1"
+        ],
+        "host": [
+         "{{baseUrl}}"
+        ],
+        "query": [],
+        "variable": []
+       },
+       "header": [
+        {
+         "key": "Accept",
+         "value": "application/xml"
+        }
+       ],
+       "method": "GET"
+      },
+      "response": [],
+      "event": [
+       {
+        "listen": "test",
+        "script": {
+         "id": "d79f4ae3-bfde-4ced-8666-4dfe1535b123",
+         "type": "text/javascript",
+         "exec": [
+          "pm.test(\"200 or 404 (data resets)\", () => pm.expect(pm.response.code).to.be.oneOf([200,404]));",
+          "if (pm.response.code === 200) pm.test(\"Content-Type is XML\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"xml\"));"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "event": []
+   }
+  ],
+  "event": [],
+  "variable": [],
+  "info": {
+   "_postman_id": "a179df90-e5ac-4bf3-b8e8-132340ac7e8b",
+   "name": "Restful-booker - Algohire QA take-home (S. Chandrakanth)",
+   "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+   "description": {
+    "content": "Folder 01 = chained flow (all should pass). Folders 02/03 contain tests named [KNOWN BUG]/[KNOWN ISSUE] that assert the CORRECT behaviour, so they fail on purpose while the bug exists. Credentials come from environment variables {{username}}/{{password}} - never stored here.",
+    "type": "text/plain"
+   }
+  }
+ },
+ "environment": {
+  "_": {
+   "postman_variable_scope": "environment"
+  },
+  "id": "algohire-restful-booker-env",
+  "name": "restful-booker (public)",
+  "values": [
+   {
+    "type": "any",
+    "value": "https://restful-booker.herokuapp.com",
+    "key": "baseUrl"
+   },
+   {
+    "type": "any",
+    "value": "admin",
+    "key": "username"
+   },
+   {
+    "type": "any",
+    "value": "***MASKED***",
+    "key": "password"
+   },
+   {
+    "type": "any",
+    "value": "***MASKED***",
+    "key": "token"
+   },
+   {
+    "type": "any",
+    "value": 3964,
+    "key": "bookingid"
+   },
+   {
+    "type": "any",
+    "value": "3000",
+    "key": "maxResponseMs"
+   },
+   {
+    "type": "any",
+    "value": "Testy900900",
+    "key": "firstname"
+   },
+   {
+    "type": "any",
+    "value": "2027-01-10",
+    "key": "checkin"
+   },
+   {
+    "type": "any",
+    "value": "2027-01-13",
+    "key": "checkout"
+   }
+  ]
+ },
+ "globals": {
+  "id": "c6cf4f90-95bd-42c3-bd30-f3a1d5d1d541",
+  "values": []
+ },
+ "run": {
+  "stats": {
+   "iterations": {
+    "total": 1,
+    "pending": 0,
+    "failed": 0
+   },
+   "items": {
+    "total": 9,
+    "pending": 0,
+    "failed": 0
+   },
+   "scripts": {
+    "total": 10,
+    "pending": 0,
+    "failed": 0
+   },
+   "prerequests": {
+    "total": 9,
+    "pending": 0,
+    "failed": 0
+   },
+   "requests": {
+    "total": 9,
+    "pending": 0,
+    "failed": 0
+   },
+   "tests": {
+    "total": 9,
+    "pending": 0,
+    "failed": 0
+   },
+   "assertions": {
+    "total": 30,
+    "pending": 0,
+    "failed": 0
+   },
+   "testScripts": {
+    "total": 9,
+    "pending": 0,
+    "failed": 0
+   },
+   "prerequestScripts": {
+    "total": 1,
+    "pending": 0,
+    "failed": 0
+   }
+  },
+  "timings": {
+   "responseAverage": 594.8888888888889,
+   "responseMin": 440,
+   "responseMax": 1826,
+   "responseSd": 435.2642733493308,
+   "dnsAverage": 0,
+   "dnsMin": 0,
+   "dnsMax": 0,
+   "dnsSd": 0,
+   "firstByteAverage": 0,
+   "firstByteMin": 0,
+   "firstByteMax": 0,
+   "firstByteSd": 0,
+   "started": 1796546899041,
+   "completed": 1796546904556
+  },
+  "executions": [
+   {
+    "cursor": {
+     "position": 0,
+     "iteration": 0,
+     "length": 9,
+     "cycles": 1,
+     "empty": false,
+     "eof": false,
+     "bof": true,
+     "cr": false,
+     "ref": "7593929c-e03c-4f63-8517-fe28d02c174c",
+     "httpRequestId": "5c56f54a-d37c-40fb-8790-74bd53985c62"
+    },
+    "item": {
+     "id": "1b55cb3f-424d-46ce-8090-fbbb256d08ae",
+     "name": "C1 Health check - GET /ping",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "ping"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "4d835d20-2896-436e-bf39-18f75d6f5c86",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status 201 (actual API behaviour; docs say 200 OK - see DOC-01)\", () => pm.response.to.have.status(201));",
+         "pm.test(\"body is 'Created'\", () => pm.expect(pm.response.text()).to.eql(\"Created\"));",
+         "pm.test(\"response time < \" + pm.environment.get(\"maxResponseMs\") + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxResponseMs\") || 3000)));"
+        ],
+        "_lastExecutionId": "d0642063-3423-49e6-99b8-c3d18cc34caf"
+       }
+      }
+     ]
+    },
+    "request": {
+     "description": {
+      "content": "",
+      "type": "text/plain"
+     },
+     "url": {
+      "protocol": "https",
+      "path": [
+       "ping"
+      ],
+      "host": [
+       "restful-booker",
+       "herokuapp",
+       "com"
+      ],
+      "query": [],
+      "variable": []
+     },
+     "header": [
+      {
+       "key": "User-Agent",
+       "value": "PostmanRuntime/7.39.1",
+       "system": true
+      },
+      {
+       "key": "Accept",
+       "value": "*/*",
+       "system": true
+      },
+      {
+       "key": "Cache-Control",
+       "value": "no-cache",
+       "system": true
+      },
+      {
+       "key": "Postman-Token",
+       "value": "6ecb91cf-d170-45ed-b2d5-caee3de613d3",
+       "system": true
+      },
+      {
+       "key": "Host",
+       "value": "restful-booker.herokuapp.com",
+       "system": true
+      },
+      {
+       "key": "Accept-Encoding",
+       "value": "gzip, deflate, br",
+       "system": true
+      },
+      {
+       "key": "Connection",
+       "value": "keep-alive",
+       "system": true
+      }
+     ],
+     "method": "GET"
+    },
+    "response": {
+     "id": "9f2c4383-ae5c-498e-be50-189d4ec55c91",
+     "status": "Created",
+     "code": 201,
+     "header": [
+      {
+       "key": "Content-Length",
+       "value": "7"
+      },
+      {
+       "key": "Content-Type",
+       "value": "text/plain; charset=utf-8"
+      },
+      {
+       "key": "Date",
+       "value": "Sun, 06 Dec 2026 08:48:20 GMT"
+      },
+      {
+       "key": "Etag",
+       "value": "W/\"7-rM9AyJuqT6iOan/xHh+AW+7K/T8\""
+      },
+      {
+       "key": "Nel",
+       "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+      },
+      {
+       "key": "Report-To",
+       "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=CWg0DdFgJAtkykrx2HwcWpfoX8Vu9WGzKDuhl%2BY09bY%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1796546900\"}],\"max_age\":3600}"
+      },
+      {
+       "key": "Reporting-Endpoints",
+       "value": "heroku-nel=\"https://nel.heroku.com/reports?s=CWg0DdFgJAtkykrx2HwcWpfoX8Vu9WGzKDuhl%2BY09bY%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1796546900\""
+      },
+      {
+       "key": "Server",
+       "value": "Heroku"
+      },
+      {
+       "key": "Via",
+       "value": "1.1 heroku-router"
+      },
+      {
+       "key": "X-Powered-By",
+       "value": "Express"
+      }
+     ],
+     "cookie": [],
+     "responseTime": 1826,
+     "responseSize": 7,
+     "body_text": "Created"
+    },
+    "id": "1b55cb3f-424d-46ce-8090-fbbb256d08ae",
+    "assertions": [
+     {
+      "assertion": "status 201 (actual API behaviour; docs say 200 OK - see DOC-01)",
+      "skipped": false
+     },
+     {
+      "assertion": "body is 'Created'",
+      "skipped": false
+     },
+     {
+      "assertion": "response time < 3000 ms",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "3ae413f9-97aa-4a07-a50f-35f00a596d58",
+     "length": 9,
+     "cycles": 1,
+     "position": 1,
+     "iteration": 0,
+     "httpRequestId": "007b5eb3-ab9a-4b02-b94a-5d8ca4de1782"
+    },
+    "item": {
+     "id": "6ce3d081-c151-4348-8f71-e77c4b35ed3c",
+     "name": "C2 Create token - POST /auth",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "auth"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "method": "POST",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "id": "9ff75552-723a-4270-bdd3-abbfa1761380",
+        "type": "text/javascript",
+        "exec": [
+         "// unique test data per run so reruns never collide with other testers' data",
+         "pm.environment.set(\"firstname\", \"Testy\" + Date.now().toString().slice(-6));",
+         "pm.environment.set(\"checkin\", \"2027-01-10\"); pm.environment.set(\"checkout\", \"2027-01-13\");"
+        ],
+        "_lastExecutionId": "2b5a5853-471c-43b8-bd98-e427ed73d981"
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "id": "a354ee7c-14c1-4c41-9ff1-e816a079e77f",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+         "pm.test(\"header Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+         "const body = pm.response.json();",
+         "pm.test(\"body has a non-empty token (and no 'reason')\", () => { pm.expect(body.token).to.be.a(\"string\").and.not.empty; pm.expect(body).to.not.have.property(\"reason\"); });",
+         "pm.environment.set(\"token\", body.token);",
+         "pm.test(\"response time < \" + pm.environment.get(\"maxResponseMs\") + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxResponseMs\") || 3000)));"
+        ],
+        "_lastExecutionId": "5bfcc977-bd3d-4264-9539-18ae2aedb146"
+       }
+      }
+     ]
+    },
+    "request": {
+     "description": {
+      "content": "",
+      "type": "text/plain"
+     },
+     "url": {
+      "protocol": "https",
+      "path": [
+       "auth"
+      ],
+      "host": [
+       "restful-booker",
+       "herokuapp",
+       "com"
+      ],
+      "query": [],
+      "variable": []
+     },
+     "header": [
+      {
+       "key": "Content-Type",
+       "value": "application/json"
+      },
+      {
+       "key": "Accept",
+       "value": "application/json"
+      },
+      {
+       "key": "User-Agent",
+       "value": "PostmanRuntime/7.39.1",
+       "system": true
+      },
+      {
+       "key": "Cache-Control",
+       "value": "no-cache",
+       "system": true
+      },
+      {
+       "key": "Postman-Token",
+       "value": "6d2a6d46-d6e8-4a04-8b16-6e23191612ca",
+       "system": true
+      },
+      {
+       "key": "Host",
+       "value": "restful-booker.herokuapp.com",
+       "system": true
+      },
+      {
+       "key": "Accept-Encoding",
+       "value": "gzip, deflate, br",
+       "system": true
+      },
+      {
+       "key": "Connection",
+       "value": "keep-alive",
+       "system": true
+      },
+      {
+       "key": "Content-Length",
+       "value": "54",
+       "system": true
+      }
+     ],
+     "method": "POST",
+     "body": {
+      "mode": "raw",
+      "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"***MASKED***\"\n}",
+      "options": {
+       "raw": {
+        "language": "json"
+       }
+      }
+     }
+    },
+    "response": {
+     "id": "f7f46856-e9ff-4201-80f2-e1161a4b9b07",
+     "status": "OK",
+     "code": 200,
+     "header": [
+      {
+       "key": "Content-Length",
+       "value": "27"
+      },
+      {
+       "key": "Content-Type",
+       "value": "application/json; charset=utf-8"
+      },
+      {
+       "key": "Date",
+       "value": "Sun, 06 Dec 2026 08:48:21 GMT"
+      },
+      {
+       "key": "Etag",
+       "value": "W/\"1b-G0iF99xzuyK1qkHrvrTTZ5oARiA\""
+      },
+      {
+       "key": "Nel",
+       "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+      },
+      {
+       "key": "Report-To",
+       "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=ozEUOl9WyM271uV%2BZPxFMZfEFbQEKegAXqgc5tcQoPc%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1796546901\"}],\"max_age\":3600}"
+      },
+      {
+       "key": "Reporting-Endpoints",
+       "value": "heroku-nel=\"https://nel.heroku.com/reports?s=ozEUOl9WyM271uV%2BZPxFMZfEFbQEKegAXqgc5tcQoPc%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1796546901\""
+      },
+      {
+       "key": "Server",
+       "value": "Heroku"
+      },
+      {
+       "key": "Via",
+       "value": "1.1 heroku-router"
+      },
+      {
+       "key": "X-Powered-By",
+       "value": "Express"
+      }
+     ],
+     "cookie": [],
+     "responseTime": 441,
+     "responseSize": 27,
+     "body_text": "{\"token\":\"***MASKED***\"}"
+    },
+    "id": "6ce3d081-c151-4348-8f71-e77c4b35ed3c",
+    "assertions": [
+     {
+      "assertion": "status 200",
+      "skipped": false
+     },
+     {
+      "assertion": "header Content-Type is JSON",
+      "skipped": false
+     },
+     {
+      "assertion": "body has a non-empty token (and no 'reason')",
+      "skipped": false
+     },
+     {
+      "assertion": "response time < 3000 ms",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "a1d4ee28-f610-4aab-b5d4-a4e40a498975",
+     "length": 9,
+     "cycles": 1,
+     "position": 2,
+     "iteration": 0,
+     "httpRequestId": "877b18ad-e040-4c50-9b6b-7addd5027df4"
+    },
+    "item": {
+     "id": "acf97651-c5a0-435b-adab-80216c1ce9f9",
+     "name": "C3 Create booking - POST /booking",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "booking"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "method": "POST",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"firstname\": \"{{firstname}}\",\n  \"lastname\": \"QA\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "96706e5d-c34f-46d8-8fc1-d86044c2bb83",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+         "pm.test(\"header Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+         "const b = pm.response.json();",
+         "pm.test(\"bookingid is a positive number\", () => pm.expect(b.bookingid).to.be.a(\"number\").above(0));",
+         "pm.test(\"echoed booking equals what we sent\", () => {",
+         "  pm.expect(b.booking.firstname).to.eql(pm.environment.get(\"firstname\"));",
+         "  pm.expect(b.booking.totalprice).to.eql(150);",
+         "  pm.expect(b.booking.depositpaid).to.eql(true);",
+         "  pm.expect(b.booking.bookingdates).to.eql({checkin: pm.environment.get(\"checkin\"), checkout: pm.environment.get(\"checkout\")});",
+         "});",
+         "pm.environment.set(\"bookingid\", b.bookingid);",
+         "pm.test(\"response time < \" + pm.environment.get(\"maxResponseMs\") + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxResponseMs\") || 3000)));"
+        ],
+        "_lastExecutionId": "f5cd0705-a5b7-42fc-a887-e4dab615ad70"
+       }
+      }
+     ]
+    },
+    "request": {
+     "description": {
+      "content": "",
+      "type": "text/plain"
+     },
+     "url": {
+      "protocol": "https",
+      "path": [
+       "booking"
+      ],
+      "host": [
+       "restful-booker",
+       "herokuapp",
+       "com"
+      ],
+      "query": [],
+      "variable": []
+     },
+     "header": [
+      {
+       "key": "Content-Type",
+       "value": "application/json"
+      },
+      {
+       "key": "Accept",
+       "value": "application/json"
+      },
+      {
+       "key": "User-Agent",
+       "value": "PostmanRuntime/7.39.1",
+       "system": true
+      },
+      {
+       "key": "Cache-Control",
+       "value": "no-cache",
+       "system": true
+      },
+      {
+       "key": "Postman-Token",
+       "value": "2343226c-13e9-477b-9612-c6098e60dec8",
+       "system": true
+      },
+      {
+       "key": "Host",
+       "value": "restful-booker.herokuapp.com",
+       "system": true
+      },
+      {
+       "key": "Accept-Encoding",
+       "value": "gzip, deflate, br",
+       "system": true
+      },
+      {
+       "key": "Connection",
+       "value": "keep-alive",
+       "system": true
+      },
+      {
+       "key": "Content-Length",
+       "value": "213",
+       "system": true
+      }
+     ],
+     "method": "POST",
+     "body": {
+      "mode": "raw",
+      "raw": "{\n  \"firstname\": \"Testy900900\",\n  \"lastname\": \"QA\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-10\",\n    \"checkout\": \"2027-01-13\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+      "options": {
+       "raw": {
+        "language": "json"
+       }
+      }
+     }
+    },
+    "response": {
+     "id": "5589bb78-36ba-47c1-b512-84a1aa59fe67",
+     "status": "OK",
+     "code": 200,
+     "header": [
+      {
+       "key": "Content-Length",
+       "value": "202"
+      },
+      {
+       "key": "Content-Type",
+       "value": "application/json; charset=utf-8"
+      },
+      {
+       "key": "Date",
+       "value": "Sun, 06 Dec 2026 08:48:21 GMT"
+      },
+      {
+       "key": "Etag",
+       "value": "W/\"ca-cnp/r0/d2RqsWvMBNfMvwdGkxI0\""
+      },
+      {
+       "key": "Nel",
+       "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+      },
+      {
+       "key": "Report-To",
+       "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=ozEUOl9WyM271uV%2BZPxFMZfEFbQEKegAXqgc5tcQoPc%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1796546901\"}],\"max_age\":3600}"
+      },
+      {
+       "key": "Reporting-Endpoints",
+       "value": "heroku-nel=\"https://nel.heroku.com/reports?s=ozEUOl9WyM271uV%2BZPxFMZfEFbQEKegAXqgc5tcQoPc%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1796546901\""
+      },
+      {
+       "key": "Server",
+       "value": "Heroku"
+      },
+      {
+       "key": "Via",
+       "value": "1.1 heroku-router"
+      },
+      {
+       "key": "X-Powered-By",
+       "value": "Express"
+      }
+     ],
+     "cookie": [],
+     "responseTime": 440,
+     "responseSize": 202,
+     "body_text": "{\"bookingid\":3964,\"booking\":{\"firstname\":\"Testy900900\",\"lastname\":\"QA\",\"totalprice\":150,\"depositpaid\":true,\"bookingdates\":{\"checkin\":\"2027-01-10\",\"checkout\":\"2027-01-13\"},\"additionalneeds\":\"Breakfast\"}}"
+    },
+    "id": "acf97651-c5a0-435b-adab-80216c1ce9f9",
+    "assertions": [
+     {
+      "assertion": "status 200",
+      "skipped": false
+     },
+     {
+      "assertion": "header Content-Type is JSON",
+      "skipped": false
+     },
+     {
+      "assertion": "bookingid is a positive number",
+      "skipped": false
+     },
+     {
+      "assertion": "echoed booking equals what we sent",
+      "skipped": false
+     },
+     {
+      "assertion": "response time < 3000 ms",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "1cc0e6df-5ed0-4727-9520-5c9649850845",
+     "length": 9,
+     "cycles": 1,
+     "position": 3,
+     "iteration": 0,
+     "httpRequestId": "89dc87a7-c560-4ce1-88c8-94cc292020da"
+    },
+    "item": {
+     "id": "39aa5d8f-cfea-47dc-b3c3-29584eb122bf",
+     "name": "C4 Read booking back - GET /booking/{{bookingid}}",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "booking",
+        "{{bookingid}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "f24bb533-4de1-4369-8229-f81baea6bace",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+         "const b = pm.response.json();",
+         "pm.test(\"stored data matches created data\", () => { pm.expect(b.firstname).to.eql(pm.environment.get(\"firstname\")); pm.expect(b.lastname).to.eql(\"QA\"); pm.expect(b.bookingdates.checkout).to.eql(pm.environment.get(\"checkout\")); });",
+         "pm.test(\"schema: all documented fields present\", () => pm.expect(b).to.have.all.keys(\"firstname\",\"lastname\",\"totalprice\",\"depositpaid\",\"bookingdates\",\"additionalneeds\"));",
+         "pm.test(\"response time < \" + pm.environment.get(\"maxResponseMs\") + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxResponseMs\") || 3000)));"
+        ],
+        "_lastExecutionId": "3b73667f-a08e-429a-a0d3-575edb424710"
+       }
+      }
+     ]
+    },
+    "request": {
+     "description": {
+      "content": "",
+      "type": "text/plain"
+     },
+     "url": {
+      "protocol": "https",
+      "path": [
+       "booking",
+       "3964"
+      ],
+      "host": [
+       "restful-booker",
+       "herokuapp",
+       "com"
+      ],
+      "query": [],
+      "variable": []
+     },
+     "header": [
+      {
+       "key": "Accept",
+       "value": "application/json"
+      },
+      {
+       "key": "User-Agent",
+       "value": "PostmanRuntime/7.39.1",
+       "system": true
+      },
+      {
+       "key": "Cache-Control",
+       "value": "no-cache",
+       "system": true
+      },
+      {
+       "key": "Postman-Token",
+       "value": "b7944a91-e7c9-4f20-b7c6-9b58c677b304",
+       "system": true
+      },
+      {
+       "key": "Host",
+       "value": "restful-booker.herokuapp.com",
+       "system": true
+      },
+      {
+       "key": "Accept-Encoding",
+       "value": "gzip, deflate, br",
+       "system": true
+      },
+      {
+       "key": "Connection",
+       "value": "keep-alive",
+       "system": true
+      }
+     ],
+     "method": "GET"
+    },
+    "response": {
+     "id": "32564732-9d8a-4ab5-83bd-9b1ae6c61a66",
+     "status": "OK",
+     "code": 200,
+     "header": [
+      {
+       "key": "Content-Length",
+       "value": "173"
+      },
+      {
+       "key": "Content-Type",
+       "value": "application/json; charset=utf-8"
+      },
+      {
+       "key": "Date",
+       "value": "Sun, 06 Dec 2026 08:48:22 GMT"
+      },
+      {
+       "key": "Etag",
+       "value": "W/\"ad-RUQj+lrDl4vJ76i70R8a86Mg7r0\""
+      },
+      {
+       "key": "Nel",
+       "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+      },
+      {
+       "key": "Report-To",
+       "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=9ga1KcOTFy9Fgoyuhbng0%2FZPSuXBn0uNXl0qwcUEHUo%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1796546902\"}],\"max_age\":3600}"
+      },
+      {
+       "key": "Reporting-Endpoints",
+       "value": "heroku-nel=\"https://nel.heroku.com/reports?s=9ga1KcOTFy9Fgoyuhbng0%2FZPSuXBn0uNXl0qwcUEHUo%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1796546902\""
+      },
+      {
+       "key": "Server",
+       "value": "Heroku"
+      },
+      {
+       "key": "Via",
+       "value": "1.1 heroku-router"
+      },
+      {
+       "key": "X-Powered-By",
+       "value": "Express"
+      }
+     ],
+     "cookie": [],
+     "responseTime": 440,
+     "responseSize": 173,
+     "body_text": "{\"firstname\":\"Testy900900\",\"lastname\":\"QA\",\"totalprice\":150,\"depositpaid\":true,\"bookingdates\":{\"checkin\":\"2027-01-10\",\"checkout\":\"2027-01-13\"},\"additionalneeds\":\"Breakfast\"}"
+    },
+    "id": "39aa5d8f-cfea-47dc-b3c3-29584eb122bf",
+    "assertions": [
+     {
+      "assertion": "status 200",
+      "skipped": false
+     },
+     {
+      "assertion": "stored data matches created data",
+      "skipped": false
+     },
+     {
+      "assertion": "schema: all documented fields present",
+      "skipped": false
+     },
+     {
+      "assertion": "response time < 3000 ms",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "9985c4da-55d3-49e5-a309-68420764a442",
+     "length": 9,
+     "cycles": 1,
+     "position": 4,
+     "iteration": 0,
+     "httpRequestId": "6a2338b5-78f2-4981-b09f-eb823ead5060"
+    },
+    "item": {
+     "id": "cca1c7df-0c40-480d-844a-bfd4767cee34",
+     "name": "C5 Full update (Cookie token) - PUT /booking/{{bookingid}}",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "booking",
+        "{{bookingid}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Cookie",
+        "value": "token={{token}}"
+       }
+      ],
+      "method": "PUT",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"firstname\": \"{{firstname}}\",\n  \"lastname\": \"QAUpdated\",\n  \"totalprice\": 300,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-10\",\n    \"checkout\": \"2027-01-14\"\n  },\n  \"additionalneeds\": \"Late checkout\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "9ca4cb59-5cb4-4a19-890a-178f808c4f69",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+         "const b = pm.response.json();",
+         "pm.test(\"all fields replaced\", () => { pm.expect(b.lastname).to.eql(\"QAUpdated\"); pm.expect(b.totalprice).to.eql(300); pm.expect(b.depositpaid).to.eql(false); pm.expect(b.bookingdates.checkout).to.eql(\"2027-01-14\"); });",
+         "pm.test(\"response time < \" + pm.environment.get(\"maxResponseMs\") + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxResponseMs\") || 3000)));"
+        ],
+        "_lastExecutionId": "08499cb6-8c11-4387-8c88-3a8b25dfaf35"
+       }
+      }
+     ]
+    },
+    "request": {
+     "description": {
+      "content": "",
+      "type": "text/plain"
+     },
+     "url": {
+      "protocol": "https",
+      "path": [
+       "booking",
+       "3964"
+      ],
+      "host": [
+       "restful-booker",
+       "herokuapp",
+       "com"
+      ],
+      "query": [],
+      "variable": []
+     },
+     "header": [
+      {
+       "key": "Content-Type",
+       "value": "application/json"
+      },
+      {
+       "key": "Accept",
+       "value": "application/json"
+      },
+      {
+       "key": "Cookie",
+       "value": "token=***MASKED***",
+       "system": true
+      },
+      {
+       "key": "User-Agent",
+       "value": "PostmanRuntime/7.39.1",
+       "system": true
+      },
+      {
+       "key": "Cache-Control",
+       "value": "no-cache",
+       "system": true
+      },
+      {
+       "key": "Postman-Token",
+       "value": "8780b483-73a0-4570-a39e-d24df4d12577",
+       "system": true
+      },
+      {
+       "key": "Host",
+       "value": "restful-booker.herokuapp.com",
+       "system": true
+      },
+      {
+       "key": "Accept-Encoding",
+       "value": "gzip, deflate, br",
+       "system": true
+      },
+      {
+       "key": "Connection",
+       "value": "keep-alive",
+       "system": true
+      },
+      {
+       "key": "Content-Length",
+       "value": "225",
+       "system": true
+      }
+     ],
+     "method": "PUT",
+     "body": {
+      "mode": "raw",
+      "raw": "{\n  \"firstname\": \"Testy900900\",\n  \"lastname\": \"QAUpdated\",\n  \"totalprice\": 300,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-10\",\n    \"checkout\": \"2027-01-14\"\n  },\n  \"additionalneeds\": \"Late checkout\"\n}",
+      "options": {
+       "raw": {
+        "language": "json"
+       }
+      }
+     }
+    },
+    "response": {
+     "id": "cccde0d9-2cfb-47f2-81b7-559996f0bf42",
+     "status": "OK",
+     "code": 200,
+     "header": [
+      {
+       "key": "Content-Length",
+       "value": "185"
+      },
+      {
+       "key": "Content-Type",
+       "value": "application/json; charset=utf-8"
+      },
+      {
+       "key": "Date",
+       "value": "Sun, 06 Dec 2026 08:48:22 GMT"
+      },
+      {
+       "key": "Etag",
+       "value": "W/\"b9-erronPypr4wxvdcQWteUj+Z0NVI\""
+      },
+      {
+       "key": "Nel",
+       "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+      },
+      {
+       "key": "Report-To",
+       "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=9ga1KcOTFy9Fgoyuhbng0%2FZPSuXBn0uNXl0qwcUEHUo%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1796546902\"}],\"max_age\":3600}"
+      },
+      {
+       "key": "Reporting-Endpoints",
+       "value": "heroku-nel=\"https://nel.heroku.com/reports?s=9ga1KcOTFy9Fgoyuhbng0%2FZPSuXBn0uNXl0qwcUEHUo%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1796546902\""
+      },
+      {
+       "key": "Server",
+       "value": "Heroku"
+      },
+      {
+       "key": "Via",
+       "value": "1.1 heroku-router"
+      },
+      {
+       "key": "X-Powered-By",
+       "value": "Express"
+      }
+     ],
+     "cookie": [],
+     "responseTime": 442,
+     "responseSize": 185,
+     "body_text": "{\"firstname\":\"Testy900900\",\"lastname\":\"QAUpdated\",\"totalprice\":300,\"depositpaid\":false,\"bookingdates\":{\"checkin\":\"2027-01-10\",\"checkout\":\"2027-01-14\"},\"additionalneeds\":\"Late checkout\"}"
+    },
+    "id": "cca1c7df-0c40-480d-844a-bfd4767cee34",
+    "assertions": [
+     {
+      "assertion": "status 200",
+      "skipped": false
+     },
+     {
+      "assertion": "all fields replaced",
+      "skipped": false
+     },
+     {
+      "assertion": "response time < 3000 ms",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "06ee4fd6-7840-4afc-833d-04403299152b",
+     "length": 9,
+     "cycles": 1,
+     "position": 5,
+     "iteration": 0,
+     "httpRequestId": "d6880c1a-0514-40a1-af22-a8ce216b6bf3"
+    },
+    "item": {
+     "id": "2fcc342d-48a5-49f2-8763-7cbf8f4f991d",
+     "name": "C6 Partial update (Basic auth) - PATCH /booking/{{bookingid}}",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "booking",
+        "{{bookingid}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "method": "PATCH",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"additionalneeds\": \"Airport pickup\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "type": "string",
+         "value": "{{username}}",
+         "key": "username"
+        },
+        {
+         "type": "string",
+         "value": "{{password}}",
+         "key": "password"
+        }
+       ]
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "313b9b8d-ffad-4561-a771-a512cf383b19",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status 200 with Basic auth (2nd documented auth method)\", () => pm.response.to.have.status(200));",
+         "const b = pm.response.json();",
+         "pm.test(\"only additionalneeds changed, PUT values kept\", () => { pm.expect(b.additionalneeds).to.eql(\"Airport pickup\"); pm.expect(b.lastname).to.eql(\"QAUpdated\"); pm.expect(b.totalprice).to.eql(300); });",
+         "pm.test(\"response time < \" + pm.environment.get(\"maxResponseMs\") + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxResponseMs\") || 3000)));"
+        ],
+        "_lastExecutionId": "0ff7563b-aa86-49f0-9419-2c84dff62a0e"
+       }
+      }
+     ]
+    },
+    "request": {
+     "description": {
+      "content": "",
+      "type": "text/plain"
+     },
+     "url": {
+      "protocol": "https",
+      "path": [
+       "booking",
+       "3964"
+      ],
+      "host": [
+       "restful-booker",
+       "herokuapp",
+       "com"
+      ],
+      "query": [],
+      "variable": []
+     },
+     "header": [
+      {
+       "key": "Content-Type",
+       "value": "application/json"
+      },
+      {
+       "key": "Accept",
+       "value": "application/json"
+      },
+      {
+       "key": "Authorization",
+       "value": "Basic ***MASKED***",
+       "system": true
+      },
+      {
+       "key": "User-Agent",
+       "value": "PostmanRuntime/7.39.1",
+       "system": true
+      },
+      {
+       "key": "Cache-Control",
+       "value": "no-cache",
+       "system": true
+      },
+      {
+       "key": "Postman-Token",
+       "value": "0b498db2-fe55-4e7c-882d-364a9c4abe12",
+       "system": true
+      },
+      {
+       "key": "Host",
+       "value": "restful-booker.herokuapp.com",
+       "system": true
+      },
+      {
+       "key": "Accept-Encoding",
+       "value": "gzip, deflate, br",
+       "system": true
+      },
+      {
+       "key": "Connection",
+       "value": "keep-alive",
+       "system": true
+      },
+      {
+       "key": "Content-Length",
+       "value": "41",
+       "system": true
+      }
+     ],
+     "method": "PATCH",
+     "body": {
+      "mode": "raw",
+      "raw": "{\n  \"additionalneeds\": \"Airport pickup\"\n}",
+      "options": {
+       "raw": {
+        "language": "json"
+       }
+      }
+     },
+     "auth": {
+      "type": "basic",
+      "basic": [
+       {
+        "type": "string",
+        "value": "admin",
+        "key": "username"
+       },
+       {
+        "type": "string",
+        "value": "***MASKED***",
+        "key": "password"
+       }
+      ]
+     }
+    },
+    "response": {
+     "id": "adad3ca7-2f58-49b0-b2ce-abf4a6856c06",
+     "status": "OK",
+     "code": 200,
+     "header": [
+      {
+       "key": "Content-Length",
+       "value": "186"
+      },
+      {
+       "key": "Content-Type",
+       "value": "application/json; charset=utf-8"
+      },
+      {
+       "key": "Date",
+       "value": "Sun, 06 Dec 2026 08:48:22 GMT"
+      },
+      {
+       "key": "Etag",
+       "value": "W/\"ba-CO8wwn77UuD0se7bGOwgp21/4cM\""
+      },
+      {
+       "key": "Nel",
+       "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+      },
+      {
+       "key": "Report-To",
+       "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=9ga1KcOTFy9Fgoyuhbng0%2FZPSuXBn0uNXl0qwcUEHUo%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1796546902\"}],\"max_age\":3600}"
+      },
+      {
+       "key": "Reporting-Endpoints",
+       "value": "heroku-nel=\"https://nel.heroku.com/reports?s=9ga1KcOTFy9Fgoyuhbng0%2FZPSuXBn0uNXl0qwcUEHUo%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1796546902\""
+      },
+      {
+       "key": "Server",
+       "value": "Heroku"
+      },
+      {
+       "key": "Via",
+       "value": "1.1 heroku-router"
+      },
+      {
+       "key": "X-Powered-By",
+       "value": "Express"
+      }
+     ],
+     "cookie": [],
+     "responseTime": 440,
+     "responseSize": 186,
+     "body_text": "{\"firstname\":\"Testy900900\",\"lastname\":\"QAUpdated\",\"totalprice\":300,\"depositpaid\":false,\"bookingdates\":{\"checkin\":\"2027-01-10\",\"checkout\":\"2027-01-14\"},\"additionalneeds\":\"Airport pickup\"}"
+    },
+    "id": "2fcc342d-48a5-49f2-8763-7cbf8f4f991d",
+    "assertions": [
+     {
+      "assertion": "status 200 with Basic auth (2nd documented auth method)",
+      "skipped": false
+     },
+     {
+      "assertion": "only additionalneeds changed, PUT values kept",
+      "skipped": false
+     },
+     {
+      "assertion": "response time < 3000 ms",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "d5bf6c8e-634c-496f-b0c9-a0329cd97bec",
+     "length": 9,
+     "cycles": 1,
+     "position": 6,
+     "iteration": 0,
+     "httpRequestId": "5079cc85-6049-4d20-a712-adba6d5dceed"
+    },
+    "item": {
+     "id": "639cb979-fb6a-41cd-a392-db2d0131bd03",
+     "name": "C7 Search by name finds it - GET /booking?firstname=",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "booking"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [
+        {
+         "key": "firstname",
+         "value": "{{firstname}}"
+        },
+        {
+         "key": "lastname",
+         "value": "QAUpdated"
+        }
+       ],
+       "variable": []
+      },
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "1b6ef4ed-8bde-432d-9b77-423537c6adc0",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+         "const ids = pm.response.json().map(x => x.bookingid);",
+         "pm.test(\"result contains our bookingid\", () => pm.expect(ids).to.include(Number(pm.environment.get(\"bookingid\"))));",
+         "pm.test(\"response time < \" + pm.environment.get(\"maxResponseMs\") + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxResponseMs\") || 3000)));"
+        ],
+        "_lastExecutionId": "d54e3f9a-08a0-4d6b-9532-a3f7e806c83e"
+       }
+      }
+     ]
+    },
+    "request": {
+     "description": {
+      "content": "",
+      "type": "text/plain"
+     },
+     "url": {
+      "protocol": "https",
+      "path": [
+       "booking"
+      ],
+      "host": [
+       "restful-booker",
+       "herokuapp",
+       "com"
+      ],
+      "query": [
+       {
+        "key": "firstname",
+        "value": "Testy900900"
+       },
+       {
+        "key": "lastname",
+        "value": "QAUpdated"
+       }
+      ],
+      "variable": []
+     },
+     "header": [
+      {
+       "key": "User-Agent",
+       "value": "PostmanRuntime/7.39.1",
+       "system": true
+      },
+      {
+       "key": "Accept",
+       "value": "*/*",
+       "system": true
+      },
+      {
+       "key": "Cache-Control",
+       "value": "no-cache",
+       "system": true
+      },
+      {
+       "key": "Postman-Token",
+       "value": "7a1dfcf2-c78f-4975-ba67-32600bf14cb8",
+       "system": true
+      },
+      {
+       "key": "Host",
+       "value": "restful-booker.herokuapp.com",
+       "system": true
+      },
+      {
+       "key": "Accept-Encoding",
+       "value": "gzip, deflate, br",
+       "system": true
+      },
+      {
+       "key": "Connection",
+       "value": "keep-alive",
+       "system": true
+      }
+     ],
+     "method": "GET"
+    },
+    "response": {
+     "id": "3df2bd47-51d9-4987-bcf7-b5a7e840621d",
+     "status": "OK",
+     "code": 200,
+     "header": [
+      {
+       "key": "Content-Length",
+       "value": "20"
+      },
+      {
+       "key": "Content-Type",
+       "value": "application/json; charset=utf-8"
+      },
+      {
+       "key": "Date",
+       "value": "Sun, 06 Dec 2026 08:48:23 GMT"
+      },
+      {
+       "key": "Etag",
+       "value": "W/\"14-dibu7Zxsa4XkNtvt8IG9liJePoY\""
+      },
+      {
+       "key": "Nel",
+       "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+      },
+      {
+       "key": "Report-To",
+       "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=cyiw3DEWcNBsddryoS0o%2B%2FoRca6HXRzWQaAArM%2FSs5k%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1796546903\"}],\"max_age\":3600}"
+      },
+      {
+       "key": "Reporting-Endpoints",
+       "value": "heroku-nel=\"https://nel.heroku.com/reports?s=cyiw3DEWcNBsddryoS0o%2B%2FoRca6HXRzWQaAArM%2FSs5k%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1796546903\""
+      },
+      {
+       "key": "Server",
+       "value": "Heroku"
+      },
+      {
+       "key": "Via",
+       "value": "1.1 heroku-router"
+      },
+      {
+       "key": "X-Powered-By",
+       "value": "Express"
+      }
+     ],
+     "cookie": [],
+     "responseTime": 442,
+     "responseSize": 20,
+     "body_text": "[{\"bookingid\":3964}]"
+    },
+    "id": "639cb979-fb6a-41cd-a392-db2d0131bd03",
+    "assertions": [
+     {
+      "assertion": "status 200",
+      "skipped": false
+     },
+     {
+      "assertion": "result contains our bookingid",
+      "skipped": false
+     },
+     {
+      "assertion": "response time < 3000 ms",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "7b648546-6758-4e6b-b502-0b67ceceff79",
+     "length": 9,
+     "cycles": 1,
+     "position": 7,
+     "iteration": 0,
+     "httpRequestId": "89a000f4-e511-44a7-a9c6-4f6213a90f4b"
+    },
+    "item": {
+     "id": "83ad87f2-6c62-434b-b51a-1e00d5b2ab04",
+     "name": "C8 Delete booking - DELETE /booking/{{bookingid}}",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "booking",
+        "{{bookingid}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Cookie",
+        "value": "token={{token}}"
+       }
+      ],
+      "method": "DELETE"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "59350f83-a62c-41b0-bbe1-0693ee4f4b34",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status 201 (API returns 201 Created for a delete; documented, but 200/204 is the HTTP norm)\", () => pm.response.to.have.status(201));",
+         "pm.test(\"response time < \" + pm.environment.get(\"maxResponseMs\") + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxResponseMs\") || 3000)));"
+        ],
+        "_lastExecutionId": "3a532484-648e-4ec5-80e5-24b2f8f94ec0"
+       }
+      }
+     ]
+    },
+    "request": {
+     "description": {
+      "content": "",
+      "type": "text/plain"
+     },
+     "url": {
+      "protocol": "https",
+      "path": [
+       "booking",
+       "3964"
+      ],
+      "host": [
+       "restful-booker",
+       "herokuapp",
+       "com"
+      ],
+      "query": [],
+      "variable": []
+     },
+     "header": [
+      {
+       "key": "Cookie",
+       "value": "token=***MASKED***",
+       "system": true
+      },
+      {
+       "key": "User-Agent",
+       "value": "PostmanRuntime/7.39.1",
+       "system": true
+      },
+      {
+       "key": "Accept",
+       "value": "*/*",
+       "system": true
+      },
+      {
+       "key": "Cache-Control",
+       "value": "no-cache",
+       "system": true
+      },
+      {
+       "key": "Postman-Token",
+       "value": "524fd8f9-0abc-4e6a-80c8-b85a57f76ee5",
+       "system": true
+      },
+      {
+       "key": "Host",
+       "value": "restful-booker.herokuapp.com",
+       "system": true
+      },
+      {
+       "key": "Accept-Encoding",
+       "value": "gzip, deflate, br",
+       "system": true
+      },
+      {
+       "key": "Connection",
+       "value": "keep-alive",
+       "system": true
+      }
+     ],
+     "method": "DELETE"
+    },
+    "response": {
+     "id": "d4ae8baa-42b8-4aec-86ac-de6c48c87d3e",
+     "status": "Created",
+     "code": 201,
+     "header": [
+      {
+       "key": "Content-Length",
+       "value": "7"
+      },
+      {
+       "key": "Content-Type",
+       "value": "text/plain; charset=utf-8"
+      },
+      {
+       "key": "Date",
+       "value": "Sun, 06 Dec 2026 08:48:23 GMT"
+      },
+      {
+       "key": "Etag",
+       "value": "W/\"7-rM9AyJuqT6iOan/xHh+AW+7K/T8\""
+      },
+      {
+       "key": "Nel",
+       "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+      },
+      {
+       "key": "Report-To",
+       "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=cyiw3DEWcNBsddryoS0o%2B%2FoRca6HXRzWQaAArM%2FSs5k%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1796546903\"}],\"max_age\":3600}"
+      },
+      {
+       "key": "Reporting-Endpoints",
+       "value": "heroku-nel=\"https://nel.heroku.com/reports?s=cyiw3DEWcNBsddryoS0o%2B%2FoRca6HXRzWQaAArM%2FSs5k%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1796546903\""
+      },
+      {
+       "key": "Server",
+       "value": "Heroku"
+      },
+      {
+       "key": "Via",
+       "value": "1.1 heroku-router"
+      },
+      {
+       "key": "X-Powered-By",
+       "value": "Express"
+      }
+     ],
+     "cookie": [],
+     "responseTime": 441,
+     "responseSize": 7,
+     "body_text": "Created"
+    },
+    "id": "83ad87f2-6c62-434b-b51a-1e00d5b2ab04",
+    "assertions": [
+     {
+      "assertion": "status 201 (API returns 201 Created for a delete; documented, but 200/204 is the HTTP norm)",
+      "skipped": false
+     },
+     {
+      "assertion": "response time < 3000 ms",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "518dd58d-1db3-414d-982c-985f256ef939",
+     "length": 9,
+     "cycles": 1,
+     "position": 8,
+     "iteration": 0,
+     "httpRequestId": "a17643bc-166e-46fe-ab1c-0023b69b75d8"
+    },
+    "item": {
+     "id": "97a12c5a-de13-4a5d-accd-9ebf1efabbc0",
+     "name": "C9 Confirm it is gone - GET /booking/{{bookingid}}",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "booking",
+        "{{bookingid}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "8a045fd8-c942-4ef3-afca-5d7e7b2f0281",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status 404 after delete\", () => pm.response.to.have.status(404));",
+         "pm.test(\"body says Not Found\", () => pm.expect(pm.response.text()).to.eql(\"Not Found\"));",
+         "pm.test(\"response time < \" + pm.environment.get(\"maxResponseMs\") + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxResponseMs\") || 3000)));"
+        ],
+        "_lastExecutionId": "4216dad0-702f-49e1-95f6-24a42487f6c4"
+       }
+      }
+     ]
+    },
+    "request": {
+     "description": {
+      "content": "",
+      "type": "text/plain"
+     },
+     "url": {
+      "protocol": "https",
+      "path": [
+       "booking",
+       "3964"
+      ],
+      "host": [
+       "restful-booker",
+       "herokuapp",
+       "com"
+      ],
+      "query": [],
+      "variable": []
+     },
+     "header": [
+      {
+       "key": "Accept",
+       "value": "application/json"
+      },
+      {
+       "key": "User-Agent",
+       "value": "PostmanRuntime/7.39.1",
+       "system": true
+      },
+      {
+       "key": "Cache-Control",
+       "value": "no-cache",
+       "system": true
+      },
+      {
+       "key": "Postman-Token",
+       "value": "9ba9d89b-eeab-408a-ae3f-debd090448e1",
+       "system": true
+      },
+      {
+       "key": "Host",
+       "value": "restful-booker.herokuapp.com",
+       "system": true
+      },
+      {
+       "key": "Accept-Encoding",
+       "value": "gzip, deflate, br",
+       "system": true
+      },
+      {
+       "key": "Connection",
+       "value": "keep-alive",
+       "system": true
+      }
+     ],
+     "method": "GET"
+    },
+    "response": {
+     "id": "b8148e77-5c3b-4a2d-aead-efe4de23b982",
+     "status": "Not Found",
+     "code": 404,
+     "header": [
+      {
+       "key": "Content-Length",
+       "value": "9"
+      },
+      {
+       "key": "Content-Type",
+       "value": "text/plain; charset=utf-8"
+      },
+      {
+       "key": "Date",
+       "value": "Sun, 06 Dec 2026 08:48:24 GMT"
+      },
+      {
+       "key": "Etag",
+       "value": "W/\"9-0gXL1ngzMqISxa6S1zx3F4wtLyg\""
+      },
+      {
+       "key": "Nel",
+       "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+      },
+      {
+       "key": "Report-To",
+       "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=5pED6mz65DhP7PgVQUgOJvA%2BdRlAireBk%2FsMtP0mRh8%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1796546904\"}],\"max_age\":3600}"
+      },
+      {
+       "key": "Reporting-Endpoints",
+       "value": "heroku-nel=\"https://nel.heroku.com/reports?s=5pED6mz65DhP7PgVQUgOJvA%2BdRlAireBk%2FsMtP0mRh8%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1796546904\""
+      },
+      {
+       "key": "Server",
+       "value": "Heroku"
+      },
+      {
+       "key": "Via",
+       "value": "1.1 heroku-router"
+      },
+      {
+       "key": "X-Powered-By",
+       "value": "Express"
+      }
+     ],
+     "cookie": [],
+     "responseTime": 442,
+     "responseSize": 9,
+     "body_text": "Not Found"
+    },
+    "id": "97a12c5a-de13-4a5d-accd-9ebf1efabbc0",
+    "assertions": [
+     {
+      "assertion": "status 404 after delete",
+      "skipped": false
+     },
+     {
+      "assertion": "body says Not Found",
+      "skipped": false
+     },
+     {
+      "assertion": "response time < 3000 ms",
+      "skipped": false
+     }
+    ]
+   }
+  ],
+  "transfers": {
+   "responseTotal": 816
+  },
+  "failures": [],
+  "error": null
+ }
+}

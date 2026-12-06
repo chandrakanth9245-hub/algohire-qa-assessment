@@ -1,0 +1,23 @@
+# API-AUTH-08_patch_basic_wrong
+# Captured: 2026-12-06 14:11:51 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+
+
+## REQUEST
+PATCH https://restful-booker.herokuapp.com/booking/502
+Content-Type: application/json
+Accept: application/json
+Authorization: Basic YWRtaW46bm9wZQ==
+
+{"firstname": "X"}
+
+## RESPONSE
+HTTP 403 Forbidden  (elapsed 1603 ms)
+Content-Length: 9
+Content-Type: text/plain; charset=utf-8
+Date: Sun, 06 Dec 2026 08:41:51 GMT
+Etag: W/"9-PatfYBLj4Um1qTm5zrukoLhNyPU"
+Server: Heroku
+Via: 1.1 heroku-router
+X-Powered-By: Express
+
+Forbidden

@@ -1,0 +1,20 @@
+# API-DOC-03e_filter_name_only
+# Captured: 2026-12-06 14:13:21 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+# Note: control: name only
+
+## REQUEST
+GET https://restful-booker.herokuapp.com/booking?firstname=Filtertesty&lastname=Qaexample
+Content-Type: application/json
+Accept: application/json
+
+## RESPONSE
+HTTP 200 OK  (elapsed 1656 ms)
+Content-Length: 20
+Content-Type: application/json; charset=utf-8
+Date: Sun, 06 Dec 2026 08:43:21 GMT
+Etag: W/"14-br7f1ZgM9m1kNDPeDye/JoXdMwo"
+Server: Heroku
+Via: 1.1 heroku-router
+X-Powered-By: Express
+
+[{"bookingid":1319}]

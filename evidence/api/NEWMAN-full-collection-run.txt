@@ -1,0 +1,256 @@
+# newman run of FULL api/collection.json - 2026-12-06 14:19:07 IST - newman 6.2.3 - [KNOWN BUG]/[KNOWN ISSUE] assertions assert the CORRECT behaviour, so they fail while the bug exists. Creds via --env-var, not stored.
+(node:1916640) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+Restful-booker - Algohire QA take-home (S. Chandrakanth)
+
+❏ 01 Chained flow (token -> create -> read -> put -> patch -> search -> delete -> 404)
+↳ C1 Health check - GET /ping
+  GET https://restful-booker.herokuapp.com/ping [201 Created, 747B, 1219ms]
+  ✓  status 201 (actual API behaviour; docs say 200 OK - see DOC-01)
+  ✓  body is 'Created'
+  ✓  response time < 3000 ms
+
+↳ C2 Create token - POST /auth
+  POST https://restful-booker.herokuapp.com/auth [200 OK, 770B, 394ms]
+  ✓  status 200
+  ✓  header Content-Type is JSON
+  ✓  body has a non-empty token (and no 'reason')
+  ✓  response time < 3000 ms
+
+↳ C3 Create booking - POST /booking
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 946B, 392ms]
+  ✓  status 200
+  ✓  header Content-Type is JSON
+  ✓  bookingid is a positive number
+  ✓  echoed booking equals what we sent
+  ✓  response time < 3000 ms
+
+↳ C4 Read booking back - GET /booking/{{bookingid}}
+  GET https://restful-booker.herokuapp.com/booking/4389 [200 OK, 913B, 393ms]
+  ✓  status 200
+  ✓  stored data matches created data
+  ✓  schema: all documented fields present
+  ✓  response time < 3000 ms
+
+↳ C5 Full update (Cookie token) - PUT /booking/{{bookingid}}
+  PUT https://restful-booker.herokuapp.com/booking/4389 [200 OK, 925B, 393ms]
+  ✓  status 200
+  ✓  all fields replaced
+  ✓  response time < 3000 ms
+
+↳ C6 Partial update (Basic auth) - PATCH /booking/{{bookingid}}
+  PATCH https://restful-booker.herokuapp.com/booking/4389 [200 OK, 926B, 393ms]
+  ✓  status 200 with Basic auth (2nd documented auth method)
+  ✓  only additionalneeds changed, PUT values kept
+  ✓  response time < 3000 ms
+
+↳ C7 Search by name finds it - GET /booking?firstname=
+  GET https://restful-booker.herokuapp.com/booking?firstname=Testy949191&lastname=QAUpdated [200 OK, 759B, 392ms]
+  ✓  status 200
+  ✓  result contains our bookingid
+  ✓  response time < 3000 ms
+
+↳ C8 Delete booking - DELETE /booking/{{bookingid}}
+  DELETE https://restful-booker.herokuapp.com/booking/4389 [201 Created, 743B, 393ms]
+  ✓  status 201 (API returns 201 Created for a delete; documented, but 200/204 is the HTTP norm)
+  ✓  response time < 3000 ms
+
+↳ C9 Confirm it is gone - GET /booking/{{bookingid}}
+  GET https://restful-booker.herokuapp.com/booking/4389 [404 Not Found, 747B, 393ms]
+  ✓  status 404 after delete
+  ✓  body says Not Found
+  ✓  response time < 3000 ms
+
+❏ 02 Auth & permission
+↳ A0 Setup: create booking for auth tests
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 940B, 394ms]
+  ✓  status 200
+
+↳ A1 Token with wrong password
+  POST https://restful-booker.herokuapp.com/auth [200 OK, 767B, 393ms]
+  ✓  no token is issued
+  ✓  reason = Bad credentials
+  1. [KNOWN ISSUE DOC-02] failed login should be 401, API returns 200
+
+↳ A2 Token with empty body
+  POST https://restful-booker.herokuapp.com/auth [200 OK, 767B, 393ms]
+  ✓  no token is issued
+  2. [KNOWN ISSUE DOC-02] missing credentials should be 400/401, API returns 200
+
+↳ A3 PUT with no credentials -> 403
+  PUT https://restful-booker.herokuapp.com/booking/4409 [403 Forbidden, 747B, 394ms]
+  ✓  status 403 Forbidden
+
+↳ A4 PATCH with wrong/expired token -> 403
+  PATCH https://restful-booker.herokuapp.com/booking/4409 [403 Forbidden, 755B, 438ms]
+  ✓  status 403
+
+↳ A5 PATCH with valid token sent as Bearer header (wrong place) -> 403
+  PATCH https://restful-booker.herokuapp.com/booking/4409 [403 Forbidden, 755B, 393ms]
+  ✓  token is only accepted as Cookie: token=..., so 403
+
+↳ A6 PATCH with wrong Basic credentials -> 403
+  PATCH https://restful-booker.herokuapp.com/booking/4409 [403 Forbidden, 747B, 392ms]
+  ✓  status 403
+
+↳ A7 GET booking needs no auth (read is public)
+  GET https://restful-booker.herokuapp.com/booking/4409 [200 OK, 911B, 392ms]
+  ✓  status 200 without credentials - guest names readable by anyone (PO question)
+
+↳ A8 DELETE with Basic auth -> 201 (cleanup)
+  DELETE https://restful-booker.herokuapp.com/booking/4409 [201 Created, 743B, 392ms]
+  ✓  status 201
+
+↳ A9 DELETE same booking again -> should be 404
+  DELETE https://restful-booker.herokuapp.com/booking/4409 [405 Method Not Allowed, 771B, 392ms]
+  3. [KNOWN ISSUE API-04] deleting a non-existent booking should be 404, API returns 405
+
+❏ 03 Negative, edge & doc mismatch
+↳ N1 Missing required field lastname
+  POST https://restful-booker.herokuapp.com/booking [500 Internal Server Error, 777B, 392ms]
+  4. [KNOWN BUG API-01] missing field should be 400, API returns 500
+
+↳ N2 Malformed JSON
+  POST https://restful-booker.herokuapp.com/booking [400 Bad Request, 756B, 393ms]
+  ✓  status 400
+
+↳ N3 Unsupported Accept header
+  POST https://restful-booker.herokuapp.com/booking [418 I'm a teapot, 758B, 393ms]
+  5. [KNOWN ISSUE API-07] unsupported Accept should be 406 Not Acceptable; API answers 418 I'm a Teapot (undocumented)
+
+↳ N4 Checkout before checkin
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 944B, 392ms]
+  6. [KNOWN BUG API-02] impossible date range should be rejected (4xx)
+  ┌
+  │ `Using "btoa" is deprecated. Use "require('btoa')" ins
+  │ tead.`
+  └
+  DELETE https://restful-booker.herokuapp.com/booking/4462 [201 Created, 747B, 393ms]
+
+↳ N5 Impossible calendar date 2027-02-30
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 944B, 392ms]
+  7. [KNOWN BUG API-03] invalid date should be rejected, not silently rolled to March
+  ┌
+  │ 'stored dates:', '{"checkin":"2027-03-02","checkout":"
+  │ 2027-03-03"}'
+  │ `Using "btoa" is deprecated. Use "require('btoa')" ins
+  │ tead.`
+  └
+  DELETE https://restful-booker.herokuapp.com/booking/4473 [201 Created, 755B, 392ms]
+
+↳ N6 totalprice as text
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 953B, 392ms]
+  8. [KNOWN BUG API-05] non-numeric price should be 400 (API stores null)
+  ┌
+  │ `Using "btoa" is deprecated. Use "require('btoa')" ins
+  │ tead.`
+  └
+  DELETE https://restful-booker.herokuapp.com/booking/4482 [201 Created, 755B, 392ms]
+
+↳ N7 GET non-existent booking -> 404
+  GET https://restful-booker.herokuapp.com/booking/999999999 [404 Not Found, 763B, 392ms]
+  ✓  status 404
+
+↳ N8 PATCH non-existent booking with valid token
+  PATCH https://restful-booker.herokuapp.com/booking/999999999 [405 Method Not Allowed, 783B, 393ms]
+  9. [KNOWN ISSUE API-04] should be 404, API returns 405 Method Not Allowed
+
+↳ E1 Filter setup: booking with known checkin
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 957B, 392ms]
+  ✓  status 200
+
+↳ E2 Filter checkin = exact checkin date (docs: >=)
+  GET https://restful-booker.herokuapp.com/booking?firstname=Filtertesty965&checkin=2031-05-15 [200 OK, 751B, 392ms]
+ 10. [KNOWN DOC MISMATCH DOC-03] docs say checkin >= date, so booking with that exact checkin should be returned
+
+↳ E3 Filter checkout = exact checkout date (docs: >=)
+  GET https://restful-booker.herokuapp.com/booking?firstname=Filtertesty965&checkout=2031-05-18 [200 OK, 771B, 392ms]
+  ✓  checkout filter is inclusive as documented
+
+↳ E4 Cleanup filter booking
+  DELETE https://restful-booker.herokuapp.com/booking/4497 [201 Created, 751B, 392ms]
+  ✓  status 201
+
+↳ E5 XML response via Accept header
+  GET https://restful-booker.herokuapp.com/booking/1 [200 OK, 1.08kB, 395ms]
+  ✓  200 or 404 (data resets)
+ 11. [KNOWN ISSUE API-06] XML body should be served as application/xml (API says text/html)
+
+┌─────────────────────────┬─────────────────────┬─────────────────────┐
+│                         │            executed │              failed │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│              iterations │                   1 │                   0 │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│                requests │                  35 │                   0 │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│            test-scripts │                  32 │                   0 │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│      prerequest-scripts │                   1 │                   0 │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│              assertions │                  57 │                  11 │
+├─────────────────────────┴─────────────────────┴─────────────────────┤
+│ total run duration: 15s                                             │
+├─────────────────────────────────────────────────────────────────────┤
+│ total data received: 2.57kB (approx)                                │
+├─────────────────────────────────────────────────────────────────────┤
+│ average response time: 417ms [min: 392ms, max: 1219ms, s.d.: 137ms] │
+└─────────────────────────────────────────────────────────────────────┘
+
+   #  failure         detail                                                                                                            
+                                                                                                                                        
+ 01.  AssertionError  [KNOWN ISSUE DOC-02] failed login should be 401, API returns 200                                                  
+                      expected response to have status code 401 but got 200                                                             
+                      at assertion:2 in test-script                                                                                     
+                      inside "02 Auth & permission / A1 Token with wrong password"                                                      
+                                                                                                                                        
+ 02.  AssertionError  [KNOWN ISSUE DOC-02] missing credentials should be 400/401, API returns 200                                       
+                      expected 200 to be one of [ 400, 401 ]                                                                            
+                      at assertion:1 in test-script                                                                                     
+                      inside "02 Auth & permission / A2 Token with empty body"                                                          
+                                                                                                                                        
+ 03.  AssertionError  [KNOWN ISSUE API-04] deleting a non-existent booking should be 404, API returns 405                               
+                      expected response to have status code 404 but got 405                                                             
+                      at assertion:0 in test-script                                                                                     
+                      inside "02 Auth & permission / A9 DELETE same booking again -> should be 404"                                     
+                                                                                                                                        
+ 04.  AssertionError  [KNOWN BUG API-01] missing field should be 400, API returns 500                                                   
+                      expected response to have status code 400 but got 500                                                             
+                      at assertion:0 in test-script                                                                                     
+                      inside "03 Negative, edge & doc mismatch / N1 Missing required field lastname"                                    
+                                                                                                                                        
+ 05.  AssertionError  [KNOWN ISSUE API-07] unsupported Accept should be 406 Not Acceptable; API answers 418 I'm a Teapot (undocumented) 
+                      expected 418 to deeply equal 406                                                                                  
+                      at assertion:0 in test-script                                                                                     
+                      inside "03 Negative, edge & doc mismatch / N3 Unsupported Accept header"                                          
+                                                                                                                                        
+ 06.  AssertionError  [KNOWN BUG API-02] impossible date range should be rejected (4xx)                                                 
+                      expected 200 to be within 400..499                                                                                
+                      at assertion:0 in test-script                                                                                     
+                      inside "03 Negative, edge & doc mismatch / N4 Checkout before checkin"                                            
+                                                                                                                                        
+ 07.  AssertionError  [KNOWN BUG API-03] invalid date should be rejected, not silently rolled to March                                  
+                      expected 200 to be within 400..499                                                                                
+                      at assertion:0 in test-script                                                                                     
+                      inside "03 Negative, edge & doc mismatch / N5 Impossible calendar date 2027-02-30"                                
+                                                                                                                                        
+ 08.  AssertionError  [KNOWN BUG API-05] non-numeric price should be 400 (API stores null)                                              
+                      expected 200 to be within 400..499                                                                                
+                      at assertion:0 in test-script                                                                                     
+                      inside "03 Negative, edge & doc mismatch / N6 totalprice as text"                                                 
+                                                                                                                                        
+ 09.  AssertionError  [KNOWN ISSUE API-04] should be 404, API returns 405 Method Not Allowed                                            
+                      expected response to have status code 404 but got 405                                                             
+                      at assertion:0 in test-script                                                                                     
+                      inside "03 Negative, edge & doc mismatch / N8 PATCH non-existent booking with valid token"                        
+                                                                                                                                        
+ 10.  AssertionError  [KNOWN DOC MISMATCH DOC-03] docs say checkin >= date, so booking with that exact checkin should be returned       
+                      expected [] to include 4497                                                                                       
+                      at assertion:0 in test-script                                                                                     
+                      inside "03 Negative, edge & doc mismatch / E2 Filter checkin = exact checkin date (docs: >=)"                     
+                                                                                                                                        
+ 11.  AssertionError  [KNOWN ISSUE API-06] XML body should be served as application/xml (API says text/html)                            
+                      expected 'text/html; charset=utf-8' to include 'xml'                                                              
+                      at assertion:1 in test-script                                                                                     
+                      inside "03 Negative, edge & doc mismatch / E5 XML response via Accept header"                                     

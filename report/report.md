@@ -1,0 +1,291 @@
+# QA Take-home Report – Shady Meadows B&B (automationintesting.online) + Restful-booker API
+
+**Candidate:** S. Chandrakanth · **Role:** QA Engineer (Fresher) · **Repo:** https://github.com/chandrakanth9245-hub/algohire-qa-assessment
+
+**Environment (all times IST, UTC+5:30)**
+
+| What | Details |
+|---|---|
+| Website | https://automationintesting.online (public hosted version, restful-booker-platform v2.2 per footer) – not run locally |
+| API | https://restful-booker.herokuapp.com (docs: /apidoc/index.html) |
+| Data | PostgreSQL 17.12 run locally (same SQL as dbfiddle; "now" = 2026-03-01) |
+| Scripted checks | Debian 13 Linux, Python 3.13 + requests 2.34, Newman 6.2.3, Playwright 1.65 headless Chromium (1366×900) – 6 Dec 2026, 14:10–14:30 IST |
+| Manual browser sessions | [TO FILL BY CHANDRAKANTH: browser + version, OS, device, screen size, date/time of each session] |
+
+Evidence IDs: `API-*` (Restful-booker requests), `WEB-*` (website API / browser), `SQL-*` (query outputs). Map: `evidence/INDEX.md`.
+
+---
+
+## Part 1 – Product understanding
+
+**What it is.** A small B&B website: guests browse rooms, see a price summary, book dates and contact the owner; the owner manages rooms, bookings, messages and branding in `/admin`. The browser talks to the backend through `/ui-api/*` (Next.js front end, services behind it).
+
+**Users and goals**
+
+| User | Main goals |
+|---|---|
+| Guest (booker) | Find a suitable room, see the real price, book the right dates, get a clear confirmation |
+| Enquirer (not booking yet) | Ask a question (parking, late check-in, refund) and get a reply |
+| Owner / admin | Keep rooms and prices correct, see every booking (no double bookings), answer messages, edit branding |
+| Mobile / assistive-tech guest | Same as guest, using a phone or keyboard / screen reader |
+| Integrators (other systems, testers) | Use the API directly – bypasses every rule that lives only in the UI |
+
+**Core flows**
+
+```mermaid
+flowchart TD
+  A[Home: rooms list] --> B[Pick dates / Check availability]
+  B --> C[Reservation page: calendar + price summary]
+  C --> D[Reserve Now: name, email, phone]
+  D -->|POST /ui-api/booking 201| E[Booking Confirmed]
+  D -->|400 / 409| F[Error shown, user corrects]
+  A --> G[Contact form] -->|POST /ui-api/message| H[Admin inbox, unread count]
+  I[Admin login] --> J[Rooms CRUD] --> A
+  I --> K[Report calendar / bookings] 
+  I --> H
+```
+Text version: Home → choose dates → Reservation page → Reserve Now → form → POST booking → Confirmed (or error). Contact form → message → Admin inbox. Admin login → Rooms (create/edit/delete – shows on public site) → Report (all bookings on a calendar) → Messages (read/unread).
+
+**Top 5 risks (ranked)**
+
+1. **Double booking / wrong availability** – two guests arrive for one room; direct money and reputation loss. (SQL-A19 shows it already happened in the data.)
+2. **Wrong money** – total shown ≠ stored ≠ charged; double charges; payment kept after cancellation (SQL-A14/A15/A16; UI shows negative totals – BUG-03).
+3. **Wrong dates stored** – past, reversed or impossible dates accepted silently (BUG-02, BUG-04, BUG-06) → guest turns up on a day the owner doesn't expect.
+4. **Booking errors that dead-end the guest** – a crash or unclear error at the last step loses the booking (BUG-01).
+5. **Admin/data integrity and privacy** – bookings for rooms that don't exist, unauthenticated access to guest data, guests self-marking deposit paid (BUG-05, BUG-12).
+
+**Assumptions:** prices are per room per night in £; checkout day frees the room; "confirmed" in any casing means live; the public demo resets data, so tests create their own data; Restful-booker and the website are separate systems (the SQL DB is a model of both).
+
+**Questions for the product owner**
+
+1. Is the price summary (incl. £25 cleaning + £15 service fee) what is charged? The booking request carries no price at all – where is the total stored?
+2. Should guests ever be able to set `depositpaid`? Who sets it, and when?
+3. Is there a maximum stay length / booking window (e.g. ≤ 1 year ahead)? Same-day check-in allowed?
+4. Real guest capacity per room? UI shows "Max 2 Guests" for every room, including Single.
+5. Is phone mandatory? (Guest 3 in data has none.)
+6. Should reading bookings on Restful-booker really need no authentication?
+7. What should a guest see when their dates are taken – suggestions, or just an error?
+
+---
+
+## Part 2 – Exploratory testing (3 charters)
+
+> **Honesty note:** sessions 1–3 are planned charters. The "seen" parts marked **[API/scripted – done]** come from real requests and headless-browser runs saved in `evidence/`. Everything marked **[TO FILL BY CHANDRAKANTH]** must be filled from his own manual browser session – nothing has been invented here.
+
+### Session 1 – Booking rules at the boundaries (public site) · 60 min · Heuristic: boundary + state-based testing
+
+**Charter:** Explore the reservation flow with date and field boundaries to discover where the site accepts bookings it shouldn't.
+
+**Tried:** names 2/3/18/19 chars; reversed, past, same-day, already-booked dates passed via the URL `?checkin=&checkout=`; double-click on Reserve Now; refresh/back mid-form.
+
+**Seen [API/scripted – done]:** short names → 400 with messages that don't say which field (WEB-UI-02, order of messages differs between runs: WEB-08 vs WEB-UI-02); past dates 2020 → "Booking Confirmed" (WEB-UI-03); reversed dates → price summary "£150 x -2 nights … Total £-260" (WEB-UI-04); already-booked dates → page crashes "This page couldn't load" (WEB-UI-05).
+
+**Seen manually:** [TO FILL BY CHANDRAKANTH: what the date picker allows when clicking (past days? checkout before checkin?), double-click result, back/refresh behaviour, screenshots names]
+
+**Surprises / questions:** UI trusts URL params for dates without validation; error body shape differs between 400 (`errors`) and 409 (`error`).
+
+**Bugs raised:** BUG-01, BUG-02, BUG-03, BUG-13. **Covered:** reservation form + dates. **Skipped consciously:** payments (none in UI), cross-browser.
+
+### Session 2 – Screen vs API with DevTools · 45 min · Heuristic: SFDIPOT (Data, Interfaces) + "follow the data"
+
+**Charter:** Use DevTools Network tab to compare what pages show with what `/ui-api/*` returns, and replay the booking request with variations.
+
+**Tried:** captured `POST /ui-api/booking` (body: roomid, names, email, phone, `depositpaid:false`, dates – no price, see WEB-UI-02 log); replayed with `depositpaid:true`, `roomid:999`, past/zero-night/reversed/overlapping dates (WEB-01…08); compared `/ui-api/room` with room cards (WEB-09) and `/ui-api/report/room/1` with calendar (WEB-10).
+
+**Seen [API/scripted – done]:** API accepts `depositpaid:true` (WEB-04) and a non-existent room 999 (WEB-05) – the orphan booking is only visible through the admin API (WEB-13). Past dates accepted (WEB-03). Reversed/zero-night/overlap → generic 409 "Failed to create booking". Room cards show "2 Guests" for every room although the API has no capacity field (hard-coded – WEB-JS-source_excerpts).
+
+**Seen manually:** [TO FILL BY CHANDRAKANTH: DevTools screenshots of the captured request + the replay in Postman; does price on cards match `roomPrice`? does calendar "Unavailable" match report API?]
+
+**Bugs raised:** BUG-05, BUG-14, BUG-15. **Skipped:** auth cookie flags (noted for session 3), performance.
+
+### Session 3 – Admin area: changes reaching the public site · 60 min · Heuristic: tours (feature + "landmark" tour) + CRUD
+
+**Charter:** Explore admin room/booking/message management to discover whether admin changes are reflected correctly on the public site and in the API.
+
+**Tried / seen [API – done]:** admin login wrong password → 401 "Invalid credentials" (WEB-11); booking list without cookie → 401 (WEB-15), with cookie → 200 (WEB-14); unread message count endpoint (WEB-16).
+
+**To do manually:** [TO FILL BY CHANDRAKANTH: create test room "901" (fake data) → check public page; edit price → check reservation summary; delete room with a booking → what happens to the booking?; send a contact message → unread count & read state; branding edit → home page; logout → reuse old cookie; note anything surprising + screenshots]
+
+**Bugs raised:** [TO FILL]. **Skipped:** branding images upload (shared env – avoid changing others' view).
+
+---
+
+## Part 4 – API testing: written findings
+
+**Collection:** `api/collection.json` – 32 requests in 3 folders. Folder 01 = chained flow of 9 dependent requests: ping → token → create → read → PUT (Cookie token) → PATCH (Basic auth) → search → delete → confirm 404. Uses `{{token}}`, `{{bookingid}}`; asserts status, body, headers, response time (< 3000 ms). **Run: 30/30 assertions passed** (`evidence/api/NEWMAN-chained-flow-run.txt`). Folders 02/03 = auth, permission, negative, edge, doc checks; tests tagged `[KNOWN BUG]` assert the *correct* behaviour so they fail while the bug exists: **57 assertions, 11 known-bug failures** (`NEWMAN-full-collection-run.txt`). Credentials are `{{username}}/{{password}}` env vars, blank in `api/environment.json`.
+
+**Authentication – how it works and how I checked**
+
+| Claim | Request | Result | Evidence |
+|---|---|---|---|
+| `POST /auth` with valid creds returns a token | JSON body username/password | 200 `{"token":"…"}` | API-AUTH-01 |
+| Wrong / empty creds don't give a token | wrong password, `{}` | **200** `{"reason":"Bad credentials"}` – not 401 | API-AUTH-02/03 |
+| Method 1: `Cookie: token=<token>` | PATCH | 200 | API-AUTH-06 |
+| Method 2: `Authorization: Basic base64(user:pass)` | PATCH | 200 | API-AUTH-07 |
+| No credentials on PUT | – | 403 Forbidden | API-AUTH-04 |
+| Wrong token / wrong Basic creds | `token=abc123`, `admin:nope` | 403 | API-AUTH-05/08 |
+| Valid token in the wrong place | `Authorization: Bearer <token>`, `?token=` | 403 – only the cookie works | API-AUTH-09/10 |
+| Token on an endpoint that doesn't need it | garbage cookie on POST /booking | ignored, 200 – create is public | API-AUTH-11 |
+| Reads need no auth | GET /booking/{id} no creds | 200 – guest names public | API-AUTH-12 |
+
+**Docs vs behaviour (with evidence)**
+
+1. **DOC-03 – `checkin` filter is exclusive.** Docs: "checkin date greater than or equal to". Booking with checkin 2031-05-15: `?checkin=2031-05-15` → `[]`; `?checkin=2031-05-14` → found (API-DOC-03a–e). `checkout` filter *is* inclusive – the two filters are inconsistent.
+2. **DOC-02 – failed login is 200, no error documented.** Docs only show 200 with a token; wrong creds also return 200 with `reason` (API-AUTH-02). Clients checking status code think login worked.
+3. **DOC-01 – `/ping` doc self-contradicts:** field says "Success 200 OK", example says 201; real = 201 Created (API-DOC-01). DELETE returns 201 Created (API-DOC-02) – documented, but unusual.
+4. **API-01 – no error responses documented at all;** real API returns 500 for a missing field / missing Content-Type (API-NEG-03/04/07), 405 for PUT/PATCH/DELETE on a missing booking (API-NEG-02/11/12), 418 for `Accept: text/plain` (API-NEG-06).
+5. **API-06 – XML response served as `Content-Type: text/html`** although body is XML (API-POS-02, E5 in newman run).
+6. **Types documented as Number/Boolean/Date are not enforced:** `"abc"` price → stored `null`; 111.99 → 111; `"yes"` → true; `2027-02-30` → stored as `2027-03-02`; `notadate` → `0NaN-aN-aN` (API-EDGE-05…09).
+
+**Website vs its own API (Part 4 comparison).** Captured in the browser (headless run, WEB-UI-02 log): `POST /ui-api/booking {"roomid":1,"firstname":…,"depositpaid":false,"bookingdates":{…},"email":…,"phone":…}`. Replayed and varied: the API **accepted** things the UI never sends: `depositpaid:true` (WEB-04), room 999 that isn't listed (WEB-05), dates in 2020 (WEB-03). It rejected reversed, zero-night and overlapping dates with a generic 409 (WEB-02/06/07). [TO FILL BY CHANDRAKANTH: repeat in Chrome DevTools → "Copy as cURL" → import to Postman, screenshots `WEB-04_devtools.png`, `WEB-05_postman.png`.]
+
+**Response times:** newman with keep-alive: avg ~0.5–0.6 s (min ~0.44 s, max ~1.8 s on the first call). Single python calls ~1.2–2.1 s (new TLS connection each). Website API ~0.15–0.25 s.
+
+---
+
+## Part 6 – Bug reports
+
+Common environment unless stated: scripted checks from Debian 13 Linux box, 6 Dec 2026 14:10–14:30 IST (Python requests / Newman 6.2.3 / Playwright headless Chromium 1366×900). Manual re-verification: [TO FILL BY CHANDRAKANTH: browser/OS/time].
+
+Severity = impact on guest/owner; Priority = how soon to fix given likelihood.
+
+### BUG-01 – Reservation page crashes when the chosen dates are already booked · *Functional bug (website ↔ API disagree) – non-obvious*
+
+- **Steps:** 1) Create a booking for room 3, 2027-11-02→04 (or pick any taken dates). 2) Open `/reservation/3?checkin=2027-11-02&checkout=2027-11-04`. 3) Reserve Now, fill valid data (Testy / Qaexample / testy.qa@example.com / 01234567890), Reserve Now.
+- **Actual:** API returns 409 `{"error":"Failed to create booking"}`; page error `Cannot read properties of undefined (reading 'length')`; whole page replaced by "This page couldn't load". Same for reversed dates.
+- **Expected:** form stays, message "These dates are no longer available – please choose other dates". *Source:* the UI already handles 400 errors this way (WEB-UI-02); basic UX expectation.
+- **Cause (from public JS):** handler does `setErrors(body.errors)` but 409 body has `error` (singular) → `undefined.length`.
+- **Severity:** High – guest loses the booking at the final step, a very common case (popular dates). **Priority:** P1.
+- **Evidence:** `evidence/web/WEB-UI-05_already_booked_dates_crash.txt`, `…_before_submit.png`, `…_after_submit.png`, `WEB-UI-04_reversed_dates_via_url_after.png`, `WEB-JS-source_excerpts.txt`.
+
+### BUG-02 – Past dates can be booked and are "Confirmed" · *Functional bug (UI + API)*
+
+- **Steps:** open `/reservation/2?checkin=2020-03-10&checkout=2020-03-12`, Reserve Now, fill valid data, submit. (API: POST `/ui-api/booking` with 2020 dates.)
+- **Actual:** "Booking Confirmed 2020-03-10 – 2020-03-12"; API 201 (WEB-UI-03, WEB-03). Dates then show as "Unavailable" in the report (WEB-10).
+- **Expected:** reject check-in before today. *Source:* common booking rule; the date picker itself is meant to guide future dates [CHANDRAKANTH: confirm whether picker greys out past days].
+- **Severity:** Medium (junk bookings, misleading reports). **Priority:** P2.
+- **Evidence:** `WEB-UI-03_past_dates_via_url.txt`, `…_before.png`, `…_after.png`, `WEB-03_past_dates.txt`.
+
+### BUG-03 – Price summary shows negative nights and a negative total · *UI bug*
+
+- **Steps:** open `/reservation/2?checkin=2027-10-20&checkout=2027-10-18`.
+- **Actual:** "£150 x -2 nights £-300 … Total £-260".
+- **Expected:** dates rejected / summary hidden until a valid range. *Source:* nights = checkout − checkin must be ≥ 1 (same rule as API 409, WEB-02).
+- **Severity:** Medium (wrong money shown). **Priority:** P2. **Evidence:** `WEB-UI-04_reversed_dates_via_url.txt`, `…_page.png`.
+
+### BUG-04 – Restful-booker accepts checkout before checkin and zero-night stays · *API bug (reproduces SQL-A06/A07)*
+
+- **Steps:** POST `/booking` with `"checkin":"2027-03-05","checkout":"2027-03-03"`; again with both `2027-03-20`; PATCH an existing booking to checkin 09-10 / checkout 09-01.
+- **Actual:** 200 and stored as sent (API-EDGE-01, -02, -13).
+- **Expected:** 400. *Source:* logic (a stay needs ≥ 1 night); website API rejects the same data (WEB-02, WEB-07) – the two systems disagree.
+- **Severity:** High (impossible stays break availability & pricing). **Priority:** P1.
+- **Evidence:** `evidence/api/API-EDGE-01_checkout_before_checkin.txt`, `API-EDGE-02_zero_night_stay.txt`, `API-EDGE-13_patch_bad_dates.txt`; newman N4.
+
+### BUG-05 – Website API creates a booking for a room that does not exist · *Data-integrity bug – non-obvious (public vs admin)*
+
+- **Steps:** POST `/ui-api/booking` with `"roomid":999` (valid everything else).
+- **Actual:** 201, booking 32 stored; admin API lists it under room 999 (WEB-05, WEB-13); no room 999 in `/ui-api/room` (WEB-09) so no admin page shows it. Re-confirmed by automated test TC-17 (room 1003 → 201).
+- **Expected:** 400/404 "room not found". *Source:* referential integrity; exactly the orphan pattern in SQL-A09 (booking 6 → room 9).
+- **Severity:** High (invisible bookings, possible spam). **Priority:** P1.
+- **Evidence:** `WEB-05_nonexistent_room.txt`, `WEB-13_admin_bookings_room999.txt`, `evidence/automation_pytest_runxfail.txt`.
+
+### BUG-06 – Impossible or non-date values are silently changed, not rejected · *API bug*
+
+- **Steps:** POST `/booking` with dates `2027-02-30`/`2027-02-31`; again with `notadate`/`alsonot`.
+- **Actual:** 200; stored as `2027-03-02`/`2027-03-03` and `0NaN-aN-aN` (API-EDGE-08/09).
+- **Expected:** 400 "invalid date". *Source:* docs say type Date, format CCYY-MM-DD.
+- **Severity:** High – guest asked for February, booking says March, nobody is told. **Priority:** P1.
+- **Evidence:** `API-EDGE-08_invalid_calendar_date.txt`, `API-EDGE-09_non_date_text.txt`.
+
+### BUG-07 – Missing field or Content-Type causes 500 Internal Server Error · *API bug*
+
+- **Steps:** POST `/booking` without `lastname`; without `bookingdates`; without Content-Type header.
+- **Actual:** 500 "Internal Server Error" (API-NEG-03/04/07).
+- **Expected:** 400 with which field is missing. *Source:* HTTP semantics (5xx = server fault); malformed JSON already gets 400 (API-NEG-05).
+- **Severity:** Medium (clients can't tell their mistake from an outage; noise in monitoring). **Priority:** P2.
+
+### BUG-08 – Field types not validated: text price → null, decimals truncated, "yes" → true, negative price · *API bug*
+
+- **Actual:** `"totalprice":"abc"` → `null`; `111.99` → `111`; `-500` accepted; `"depositpaid":"yes"` → `true` (API-EDGE-04…07). **Expected:** 400 for wrong types / negative price; decimals kept or rejected. *Source:* docs (Number, Boolean).
+- **Severity:** Medium (money values silently wrong). **Priority:** P2.
+
+### BUG-09 – `checkin` search filter excludes the exact date (docs say ≥) · *Documentation mismatch*
+
+- **Steps:** create booking checkin 2031-05-15 (unique name), GET `/booking?firstname=…&checkin=2031-05-15`, then `…2031-05-14`.
+- **Actual:** `[]` for the exact date; found for the day before. `checkout` filter includes the exact date. **Expected:** both inclusive as documented.
+- **Severity:** Medium (searches for "arrivals today" miss bookings). **Priority:** P2. **Evidence:** `API-DOC-03a…e`, newman E2.
+
+### BUG-10 – Failed login returns 200 OK · *Documentation mismatch / API design*
+
+- `POST /auth` wrong password or `{}` → 200 `{"reason":"Bad credentials"}` (API-AUTH-02/03). Expected 401 (docs show only a success case). Severity Low–Medium (clients mis-detect success), P3.
+
+### BUG-11 – Update/delete of a missing booking returns 405 Method Not Allowed · *API bug*
+
+- PUT/PATCH/DELETE `/booking/99999999` (valid token) or DELETE twice → 405 (API-NEG-02/11/12). Expected 404 (GET already returns 404 – API-NEG-01). Severity Low, P3.
+
+### BUG-12 – Guest can set `depositpaid:true` through the public booking API · *Business-rule / security gap – non-obvious*
+
+- **Steps:** replay the browser's booking request with `"depositpaid":true`. **Actual:** 201, stored `depositpaid:true`, visible to admin as paid (WEB-04, WEB-14). The UI always sends `false`.
+- **Expected:** ignore/reject client value; server sets it after payment. *Source:* the UI design + SQL-A17 shows this exact data problem (deposit flagged paid, no captured payment).
+- **Severity:** High (owner thinks deposit received). **Priority:** P1.
+
+### BUG-13 – Booking error messages don't name the field, and order changes · *UX issue*
+
+- 2-char first/last name → UI shows "size must be between 3 and 18 / size must be between 3 and 30" with no field names and no field highlighting (WEB-UI-02 screenshot); order differs between responses (WEB-08 vs WEB-UI-02). 409 errors show only "Failed to create booking". Severity Low, P2 (cheap fix, reduces drop-off).
+
+### BUG-14 – Every room shows "Max 2 Guests", including the Single room · *UI/content bug*
+
+- `/reservation/1` "Single Room · Max 2 Guests"; cards show "2 Guests" for every room – the text is hard-coded in the JS, not from room data (WEB-UI-06, WEB-JS-source_excerpts). Expected capacity per room. Severity Low, P3.
+
+### DATA-01 (Part 5.4) – Guests charged more than the booking total (double capture + over-capture) · *Data problem*
+
+- **Where:** payments table. **Query & output:** SQL-A14, SQL-A15 (`evidence/sql/SQL-A14.txt`, `SQL-A15.txt`).
+- **Actual:** booking 2 (7 500) has two captured charges of 7 500 at the same minute (payments 2, 3) → 15 000 taken; booking 8 (21 000) captured 25 000 (and 21 000 itself ≠ 3 nights × 6 500 = 19 500, SQL-A20).
+- **Expected:** captured total = booking total. *Source:* basic payment rule.
+- **Likely cause:** double-click / retry without idempotency key; amount taken from client.
+- **Fix/prevention:** idempotency key UNIQUE per charge; server-side amount; trigger/CHECK sum(captured) ≤ totalprice; daily reconciliation report.
+- **Severity:** Critical (real money taken wrongly; chargeback risk). **Priority:** P0 – refund guests and fix.
+- Related: SQL-A16 – cancelled booking 9 still has a captured 7 600 and no refund.
+
+### DATA-02 – Room 1 double-booked 12–14 Mar · *Data problem*
+
+- SQL-A19: bookings 1 (10–14 Mar) and 2 (12–15 Mar) overlap on room 1. Expected: no overlap. Prevent with `EXCLUDE USING gist (room_id WITH =, daterange(checkin,checkout) WITH &&)` (proved in SQL-C01). Severity High, P1.
+
+---
+
+## Part 7 – Test strategy and improvements
+
+**Split and pyramid** (most tests at the bottom, fewest at the top):
+
+```
+          /  Manual exploratory (charters per release, new features)  \
+         /   UI end-to-end – ~10 Playwright journeys (book, contact,    \
+        /    admin login, admin room → public)                           \
+       /     API tests – ~60–80 (booking rules, auth, validation, contract)\
+      /      Unit tests – date/price/availability logic, validators, mappers \
+```
+Why: the rules that matter (dates, overlap, price, auth) live in the backend → test them fast at unit/API level (BUG-04/05/06/12 are all API-level). UI E2E only for journeys and UI-only logic (price summary, error rendering – BUG-01/03 show the UI has its own logic). Exploratory for things scripts miss (wording, layout, surprise states).
+
+**Smoke (every deploy, < 5 min):** home loads with rooms; `/ui-api/room` 200; book a room for future dates → 201 + confirmation; contact message → 200; admin login works; Restful-booker chained flow (folder 01).
+
+**Regression (nightly / before release):** all 35 test cases' automated parts; full Newman collection; date/overlap/price boundaries; auth matrix; UI↔API agreement checks; a11y scan (axe) on 3 key pages.
+
+**Release checklist:** smoke green · no open P0/P1 · regression run reviewed (known-bug tests still failing only where expected) · data migration/constraint scripts reviewed · API docs updated for any contract change · exploratory session on changed area done · rollback plan · monitoring of 4xx/5xx on booking endpoint after deploy.
+
+**Test data & flaky tests (shared, resetting env):** every test creates its own data (unique names like `Testy<timestamp>`, random dates ~2 years ahead) and deletes it after; never depend on seeded IDs (the website data reset during my work: booking ids went from 116 back to 8 between runs); assert on our own records, not list sizes; retry only on network errors, never on assertion failures; mark known bugs `xfail(strict=True)` so a fix is noticed; quarantine a flaky test with a ticket instead of deleting it; keep request volume low (whole suite ~40 calls).
+
+**First 3 quality measures:** 1) Booking success rate & 4xx/5xx rate on `POST /booking` – direct revenue signal (would show BUG-01/07). 2) Escaped defects by severity (found in prod vs before) – tells if the pyramid works. 3) Data-integrity check failures per day (run SQL audit queries as scheduled monitors) – catches money/double-booking issues early.
+
+**5 improvements (prioritised)**
+
+| # | Problem | Change | Effort vs value |
+|---|---|---|---|
+| 1 | Bad data enters (reversed/past/invalid dates, unknown rooms, client `depositpaid`) | One server-side validation layer for booking; ignore client deposit flag; FK on room | Low–Med effort / Very high value |
+| 2 | DB allows double bookings and double charges | Add constraints from SQL-C01 (CHECK dates, EXCLUDE overlap, FKs, UNIQUE idempotency key) | Low / Very high |
+| 3 | UI crashes / unclear errors (BUG-01/13) | Consistent error contract `{errors:[{field,message}]}` for 400 and 409; UI renders both | Low / High |
+| 4 | API docs out of date (filters, status codes) | Generate docs from an OpenAPI spec + contract tests in CI | Med / Med-High |
+| 5 | No automated safety net | Run smoke + Newman + pytest in CI on each PR with seeded, self-cleaning data; nightly SQL audit job | Med / High |
+
+---
+
+*AI use: see README. All findings above come from requests, browser runs and SQL I can re-run; evidence file names are given with each.*

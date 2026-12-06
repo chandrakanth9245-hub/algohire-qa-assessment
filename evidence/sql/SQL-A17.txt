@@ -1,0 +1,14 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-A17 depositpaid = TRUE but no captured payment
+SELECT b.id, b.status, b.depositpaid, b.totalprice,
+       COALESCE(STRING_AGG(p.id || ':' || p.status, ', '), 'no payment') AS payments
+FROM bookings b LEFT JOIN payments p ON p.booking_id = b.id
+WHERE b.depositpaid AND NOT EXISTS (SELECT 1 FROM payments c WHERE c.booking_id = b.id AND c.status = 'captured')
+GROUP BY b.id, b.status, b.depositpaid, b.totalprice ORDER BY b.id;
+ id |  status   | depositpaid | totalprice |  payments  
+----+-----------+-------------+------------+------------
+  7 | confirmed | t           |      12000 | no payment
+ 11 | confirmed | t           |       4000 | 8:failed
+(2 rows)
+

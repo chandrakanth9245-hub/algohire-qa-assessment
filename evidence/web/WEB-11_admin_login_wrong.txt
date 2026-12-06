@@ -1,0 +1,27 @@
+# WEB-11_admin_login_wrong
+# Captured: 2026-12-06 14:14:31 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+
+
+## REQUEST
+POST https://automationintesting.online/ui-api/auth/login
+Content-Type: application/json
+Accept: application/json
+
+{"username": "admin", "password": "wrongpass1"}
+
+## RESPONSE
+HTTP 401 Unauthorized  (elapsed 185 ms)
+Date: Sun, 06 Dec 2026 08:44:31 GMT
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+x-railway-request-id: F58iIVTxQpSICLyknTga3g
+x-railway-edge: iad1
+x-hikari-trace: iad1.trg5
+cf-cache-status: DYNAMIC
+CF-RAY: a65a02596b91d658-IAD
+alt-svc: h3=":443"; ma=86400
+
+{"error":"Invalid credentials"}

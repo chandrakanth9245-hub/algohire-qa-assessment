@@ -1,0 +1,27 @@
+# WEB-01_ui_booking_baseline
+# Captured: 2026-12-06 14:14:11 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+# Note: same payload shape the reservation page JS builds (depositpaid always false, dates from calendar)
+
+## REQUEST
+POST https://automationintesting.online/ui-api/booking
+Content-Type: application/json
+Accept: application/json
+
+{"roomid": 1, "firstname": "Testy", "lastname": "Qaexample", "depositpaid": false, "email": "testy.qa@example.com", "phone": "01234567890", "bookingdates": {"checkin": "2027-08-10", "checkout": "2027-08-12"}}
+
+## RESPONSE
+HTTP 201 Created  (elapsed 196 ms)
+Date: Sun, 06 Dec 2026 08:44:11 GMT
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+x-railway-request-id: NureiAB2RZGifBLTWVMv1w
+x-railway-edge: iad1
+x-hikari-trace: iad1.fp5t
+cf-cache-status: DYNAMIC
+CF-RAY: a65a01d7dacec850-IAD
+alt-svc: h3=":443"; ma=86400
+
+{"bookingdates":{"checkin":"2027-08-10","checkout":"2027-08-12"},"bookingid":29,"depositpaid":false,"firstname":"Testy","lastname":"Qaexample","roomid":1}

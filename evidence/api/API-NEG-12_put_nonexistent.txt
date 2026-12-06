@@ -1,0 +1,23 @@
+# API-NEG-12_put_nonexistent
+# Captured: 2026-12-06 14:13:13 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+# Note: valid token, booking does not exist
+
+## REQUEST
+PUT https://restful-booker.herokuapp.com/booking/99999999
+Content-Type: application/json
+Accept: application/json
+Cookie: token=***MASKED***
+
+{"firstname": "Testy", "lastname": "QA", "totalprice": 200, "depositpaid": true, "bookingdates": {"checkin": "2027-02-10", "checkout": "2027-02-12"}, "additionalneeds": "None"}
+
+## RESPONSE
+HTTP 405 Method Not Allowed  (elapsed 1676 ms)
+Content-Length: 18
+Content-Type: text/plain; charset=utf-8
+Date: Sun, 06 Dec 2026 08:43:13 GMT
+Etag: W/"12-UGJMK66P4abaBlq0vKHJaCKuGCA"
+Server: Heroku
+Via: 1.1 heroku-router
+X-Powered-By: Express
+
+Method Not Allowed

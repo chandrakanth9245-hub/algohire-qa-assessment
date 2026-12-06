@@ -1,0 +1,8 @@
+# Headless Chromium (Playwright) run on Linux box, viewport 1366x900, 2026-12-06 14:21:27 IST
+form inputs: [('firstname', 'Firstname', 'Firstname'), ('lastname', 'Lastname', 'Lastname'), ('email', 'Email', 'Email'), ('phone', 'Phone', 'Phone')]
+>> POST https://automationintesting.online/ui-api/booking
+   body: {"roomid":1,"firstname":"Te","lastname":"Qa","depositpaid":false,"bookingdates":{"checkin":"2027-10-05","checkout":"2027-10-07"},"email":"testy.qa@example.com","phone":"01234567890"}
+<< 400 https://automationintesting.online/ui-api/booking
+   body: {"errors":["size must be between 3 and 18","size must be between 3 and 30"]}
+UI error text shown: size must be between 3 and 18
+size must be between 3 and 30

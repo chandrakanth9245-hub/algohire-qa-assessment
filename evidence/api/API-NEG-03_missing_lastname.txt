@@ -1,0 +1,22 @@
+# API-NEG-03_missing_lastname
+# Captured: 2026-12-06 14:12:53 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+# Note: required field lastname missing
+
+## REQUEST
+POST https://restful-booker.herokuapp.com/booking
+Content-Type: application/json
+Accept: application/json
+
+{"firstname": "Testy", "totalprice": 200, "depositpaid": true, "bookingdates": {"checkin": "2027-02-10", "checkout": "2027-02-12"}, "additionalneeds": "None"}
+
+## RESPONSE
+HTTP 500 Internal Server Error  (elapsed 1419 ms)
+Content-Length: 21
+Content-Type: text/plain; charset=utf-8
+Date: Sun, 06 Dec 2026 08:42:53 GMT
+Etag: W/"15-/6VXivhc2MKdLfIkLcUE47K6aH0"
+Server: Heroku
+Via: 1.1 heroku-router
+X-Powered-By: Express
+
+Internal Server Error

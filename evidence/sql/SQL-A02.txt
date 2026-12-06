@@ -1,0 +1,11 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-A02 rooms with missing or zero price
+SELECT id, room_number, room_type, price_per_night FROM rooms
+WHERE price_per_night IS NULL OR price_per_night <= 0;
+ id | room_number | room_type | price_per_night 
+----+-------------+-----------+-----------------
+  5 | 202         | Suite     |                
+  7 | 203         | Single    |               0
+(2 rows)
+

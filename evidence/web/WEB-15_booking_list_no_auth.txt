@@ -1,0 +1,25 @@
+# WEB-15_booking_list_no_auth
+# Captured: 2026-12-06 14:14:32 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+# Note: same list without admin cookie
+
+## REQUEST
+GET https://automationintesting.online/ui-api/booking?roomid=1
+Content-Type: application/json
+Accept: application/json
+
+## RESPONSE
+HTTP 401 Unauthorized  (elapsed 186 ms)
+Date: Sun, 06 Dec 2026 08:44:32 GMT
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+x-railway-request-id: J0c3cN7dQkGdSVKMWVMv1w
+x-railway-edge: iad1
+x-hikari-trace: iad1.dh1s
+cf-cache-status: DYNAMIC
+CF-RAY: a65a025ddde138ab-IAD
+alt-svc: h3=":443"; ma=86400
+
+{"error":"Authentication required"}

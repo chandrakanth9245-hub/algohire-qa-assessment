@@ -1,0 +1,74 @@
+# same suite with --runxfail to show WHY the 2 known-bug tests fail (2026-12-06 14:24:10 IST)
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace/algohire-qa-kit/automation
+configfile: pytest.ini
+collected 4 items
+
+test_ui_booking.py F                                                     [ 25%]
+test_website_api.py .F.                                                  [100%]
+
+=================================== FAILURES ===================================
+__________________ test_tc07_booked_dates_show_clear_message ___________________
+
+base_url = 'https://automationintesting.online', cleanup = [7]
+
+    @pytest.mark.xfail(strict=True, reason="BUG-01: reservation page crashes on 409 'Failed to create booking'")
+    def test_tc07_booked_dates_show_clear_message(base_url, cleanup):
+        start = datetime.date.today() + datetime.timedelta(days=random.randint(600, 900))
+        checkin, checkout = start.isoformat(), (start + datetime.timedelta(days=2)).isoformat()
+        # Arrange: occupy the dates through the API so the test owns its data
+        setup = {"roomid": 2, "firstname": "Setupy", "lastname": "Qaexample", "depositpaid": False,
+                 "email": "setup.qa@example.com", "phone": "01234567890",
+                 "bookingdates": {"checkin": checkin, "checkout": checkout}}
+        r = requests.post(f"{base_url}/ui-api/booking", json=setup, timeout=30)
+        assert r.status_code == 201, r.text
+        cleanup.append(r.json()["bookingid"])
+    
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page()
+            page.goto(f"{base_url}/reservation/2?checkin={checkin}&checkout={checkout}")
+            page.get_by_role("button", name="Reserve Now").click()
+            page.get_by_placeholder("Firstname").fill("Testy")
+            page.get_by_placeholder("Lastname").fill("Qaexample")
+            page.get_by_placeholder("Email").fill("testy.qa@example.com")
+            page.get_by_placeholder("Phone").fill("01234567890")
+            page.get_by_role("button", name="Reserve Now").click()
+            # Expected: booking form still there with an availability message
+>           expect(page.get_by_text(re.compile("not available|already booked|unavailable|Failed to create booking", re.I))).to_be_visible(timeout=5000)
+E           AssertionError: Locator expected to be visible
+E           Actual value: None
+E           Error: element(s) not found 
+E           Call log:
+E             - Expect "to_be_visible" get_by_text(re.compile(r"not available|already booked|unavailable|Failed to create booking", re.IGNORECASE)) with timeout 5000ms
+E             - waiting for get_by_text(re.compile(r"not available|already booked|unavailable|Failed to create booking", re.IGNORECASE))
+E           
+E           Aria snapshot:
+E           - img
+E           - heading "This page couldn’t load" [level=1]
+E           - paragraph: Reload to try again, or go back.
+E           - button "Reload"
+E           - button "Back"
+
+test_ui_booking.py:32: AssertionError
+_________________ test_tc17_booking_for_unknown_room_rejected __________________
+
+base_url = 'https://automationintesting.online', cleanup = [8]
+
+    @pytest.mark.xfail(strict=True, reason="BUG-05: API creates bookings for room ids that do not exist (WEB-05)")
+    def test_tc17_booking_for_unknown_room_rejected(base_url, cleanup):
+        """TC-17: booking a room id that is not in GET /ui-api/room must fail."""
+        rooms = requests.get(f"{base_url}/ui-api/room", timeout=30).json()["rooms"]
+        unknown_id = max(room["roomid"] for room in rooms) + 1000
+        checkin, checkout = far_future_dates()
+        r = requests.post(f"{base_url}/ui-api/booking", json=guest_booking(unknown_id, checkin, checkout), timeout=30)
+        if r.status_code == 201:
+            cleanup.append(r.json()["bookingid"])
+>       assert r.status_code in (400, 404), f"room {unknown_id} does not exist but API returned {r.status_code}: {r.text}"
+E       AssertionError: room 1003 does not exist but API returned 201: {"bookingdates":{"checkin":"2028-10-04","checkout":"2028-10-06"},"bookingid":8,"depositpaid":false,"firstname":"Testy","lastname":"Qaexample","roomid":1003}
+E       assert 201 in (400, 404)
+E        +  where 201 = <Response [201]>.status_code
+
+test_website_api.py:36: AssertionError
+========================= 2 failed, 2 passed in 8.66s ==========================

@@ -1,0 +1,23 @@
+# API-AUTH-06_patch_cookie_token
+# Captured: 2026-12-06 14:11:48 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+
+
+## REQUEST
+PATCH https://restful-booker.herokuapp.com/booking/502
+Content-Type: application/json
+Accept: application/json
+Cookie: token=***MASKED***
+
+{"firstname": "TestyCookie"}
+
+## RESPONSE
+HTTP 200 OK  (elapsed 1875 ms)
+Content-Length: 173
+Content-Type: application/json; charset=utf-8
+Date: Sun, 06 Dec 2026 08:41:47 GMT
+Etag: W/"ad-/IUT76VINWgfejOnzj5ClE42vCg"
+Server: Heroku
+Via: 1.1 heroku-router
+X-Powered-By: Express
+
+{"firstname":"TestyCookie","lastname":"QA","totalprice":111,"depositpaid":true,"bookingdates":{"checkin":"2027-01-10","checkout":"2027-01-12"},"additionalneeds":"Breakfast"}

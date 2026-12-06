@@ -1,0 +1,30 @@
+# API-POS-02_get_xml
+# Captured: 2026-12-06 14:13:06 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+# Note: XML response format
+
+## REQUEST
+GET https://restful-booker.herokuapp.com/booking/962
+Accept: application/xml
+
+## RESPONSE
+HTTP 200 OK  (elapsed 1668 ms)
+Content-Length: 333
+Content-Type: text/html; charset=utf-8
+Date: Sun, 06 Dec 2026 08:43:06 GMT
+Etag: W/"14d-Xx0kD1ICWhdX53iJPfEboEc++AI"
+Server: Heroku
+Via: 1.1 heroku-router
+X-Powered-By: Express
+
+<?xml version='1.0'?>
+<booking>
+    <firstname>Testy</firstname>
+    <lastname>QA</lastname>
+    <totalprice>200</totalprice>
+    <depositpaid>true</depositpaid>
+    <bookingdates>
+        <checkin>2027-03-05</checkin>
+        <checkout>2027-03-03</checkout>
+    </bookingdates>
+    <additionalneeds>None</additionalneeds>
+</booking>

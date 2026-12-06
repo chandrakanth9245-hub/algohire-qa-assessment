@@ -1,0 +1,27 @@
+# WEB-08_short_names
+# Captured: 2026-12-06 14:14:12 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+# Note: 2-char names - server validation message check
+
+## REQUEST
+POST https://automationintesting.online/ui-api/booking
+Content-Type: application/json
+Accept: application/json
+
+{"roomid": 1, "firstname": "Te", "lastname": "Qa", "depositpaid": false, "email": "testy.qa@example.com", "phone": "01234567890", "bookingdates": {"checkin": "2027-09-14", "checkout": "2027-09-15"}}
+
+## RESPONSE
+HTTP 400 Bad Request  (elapsed 175 ms)
+Date: Sun, 06 Dec 2026 08:44:12 GMT
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+x-railway-request-id: 6gC7bP-TS5aOoeHHjUJq2g
+x-railway-edge: iad1
+x-hikari-trace: iad1.dh1s
+cf-cache-status: DYNAMIC
+CF-RAY: a65a01e07e6e4160-IAD
+alt-svc: h3=":443"; ma=86400
+
+{"errors":["size must be between 3 and 30","size must be between 3 and 18"]}

@@ -1,0 +1,15 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-A21 booking or message created before the guest record existed
+SELECT 'booking' AS kind, b.id, g.id AS guest_id, g.created_at AS guest_created, b.created_at AS child_created
+FROM bookings b JOIN guests g ON g.id = b.guest_id WHERE b.created_at::date < g.created_at
+UNION ALL
+SELECT 'message', m.id, g.id, g.created_at, m.created_at
+FROM messages m JOIN guests g ON g.id = m.guest_id WHERE m.created_at::date < g.created_at
+ORDER BY 1, 2;
+  kind   | id | guest_id | guest_created |    child_created    
+---------+----+----------+---------------+---------------------
+ booking |  9 |        8 | 2026-02-25    | 2026-02-22 07:40:00
+ message |  4 |        8 | 2026-02-25    | 2026-02-22 07:45:00
+(2 rows)
+

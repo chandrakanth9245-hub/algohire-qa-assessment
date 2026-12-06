@@ -1,0 +1,20 @@
+# API-AUTH-12_get_without_auth
+# Captured: 2026-12-06 14:13:23 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+# Note: read booking (guest PII) with no credentials
+
+## REQUEST
+GET https://restful-booker.herokuapp.com/booking/962
+Content-Type: application/json
+Accept: application/json
+
+## RESPONSE
+HTTP 200 OK  (elapsed 1682 ms)
+Content-Length: 162
+Content-Type: application/json; charset=utf-8
+Date: Sun, 06 Dec 2026 08:43:23 GMT
+Etag: W/"a2-TyezObrihVmI7zALWadnGR1El20"
+Server: Heroku
+Via: 1.1 heroku-router
+X-Powered-By: Express
+
+{"firstname":"Testy","lastname":"QA","totalprice":200,"depositpaid":true,"bookingdates":{"checkin":"2027-09-10","checkout":"2027-09-01"},"additionalneeds":"None"}

@@ -1,0 +1,10 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-A03 duplicate guests (same email ignoring case)
+SELECT LOWER(email) AS email_normalised, COUNT(*) AS n, ARRAY_AGG(id ORDER BY id) AS guest_ids, ARRAY_AGG(phone ORDER BY id) AS phones
+FROM guests GROUP BY LOWER(email) HAVING COUNT(*) > 1;
+    email_normalised     | n | guest_ids |         phones          
+-------------------------+---+-----------+-------------------------
+ rahul.verma@example.com | 2 | {1,4}     | {9800000001,9800000001}
+(1 row)
+

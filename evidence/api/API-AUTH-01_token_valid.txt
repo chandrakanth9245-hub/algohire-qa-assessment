@@ -1,0 +1,22 @@
+# API-AUTH-01_token_valid
+# Captured: 2026-12-06 14:11:37 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+# Note: valid creds (public documented defaults; masked)
+
+## REQUEST
+POST https://restful-booker.herokuapp.com/auth
+Content-Type: application/json
+Accept: application/json
+
+{"username": "admin", "password": "***MASKED***"}
+
+## RESPONSE
+HTTP 200 OK  (elapsed 1762 ms)
+Content-Length: 27
+Content-Type: application/json; charset=utf-8
+Date: Sun, 06 Dec 2026 08:41:37 GMT
+Etag: W/"1b-Eo7QzaQBcz9chherT2Y9RIZPzyg"
+Server: Heroku
+Via: 1.1 heroku-router
+X-Powered-By: Express
+
+{"token":"***MASKED***"}

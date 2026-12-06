@@ -1,0 +1,13 @@
+# Front-end source excerpts (public JS bundle downloaded 2026-12-06 14:23 IST from https://automationintesting.online/_next/static/chunks/35jitr6xfpek7.js)
+
+## 1. Booking submit handler - on non-OK response it reads .errors; a 409 body is {"error":...} (no 'errors') -> state becomes undefined -> render crashes (WEB-UI-05)
+S=async()=>{try{let e=await fetch("/ui-api/booking",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(f)});if(e.ok)N(!0);else{let s=await e.json();j(s.errors)}}catch(e){console.error("Error booking room:",e)}};return 0===l.length?(0,s.jsx)("d
+
+## 2. Guest capacity is a hard-coded string, not data (WEB-UI-06)
+uted",children:[(0,s.jsx)("i",{className:"bi bi-people-fill me-1"})," Max 2 Guests"]})]
+0,s.jsx)("small",{className:"text-muted",children:"2 Guests"}),(0
+
+## 3. UI always sends depositpaid:false and no price; nights computed client-side from URL params without validation (WEB-UI-03/04)
+h(s.diff(e,"days")),o([{start:e.toDate(),end:s.add(1).toDate(),title:"Selected"
+depositpaid:!1,bookingdates:{checkin:(0,m.default)(l[0].start).format("YYYY-MM-DD"),checkout:(0,m.default)(l[0].end).format("YYYY-MM-DD")},email:"email"===t?a:"",phone:"
+depositpaid:!1,bookingdates:{checkin:(0,m.default)(l[0].start).format("YYYY-MM-DD"),checkout:(0,m.default)(l[0].end).format("YYYY-MM-DD")},email:"",phone:""}),p(!0)},chi

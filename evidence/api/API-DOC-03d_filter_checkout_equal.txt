@@ -1,0 +1,20 @@
+# API-DOC-03d_filter_checkout_equal
+# Captured: 2026-12-06 14:13:20 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+# Note: doc: checkout >= given date
+
+## REQUEST
+GET https://restful-booker.herokuapp.com/booking?firstname=Filtertesty&lastname=Qaexample&checkout=2031-05-18
+Content-Type: application/json
+Accept: application/json
+
+## RESPONSE
+HTTP 200 OK  (elapsed 1709 ms)
+Content-Length: 20
+Content-Type: application/json; charset=utf-8
+Date: Sun, 06 Dec 2026 08:43:20 GMT
+Etag: W/"14-br7f1ZgM9m1kNDPeDye/JoXdMwo"
+Server: Heroku
+Via: 1.1 heroku-router
+X-Powered-By: Express
+
+[{"bookingid":1319}]

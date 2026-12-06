@@ -1,0 +1,24 @@
+# WEB-UI-03_past_dates_via_url - headless Chromium (Playwright) on Linux box, 1366x900, 2026-12-06 14:21:50 IST
+URL: https://automationintesting.online/reservation/2?checkin=2020-03-10&checkout=2020-03-12
+Price summary shown:
+Price Summary
+£150 x 2 nights
+£300
+Cleaning fee
+£25
+Service fee
+£15
+Total
+£340
+>> POST https://automationintesting.online/ui-api/booking
+   body: {"roomid":2,"firstname":"Testy","lastname":"Qaexample","depositpaid":false,"bookingdates":{"checkin":"2020-03-10","checkout":"2020-03-12"},"email":"testy.qa@example.com","phone":"01234567890"}
+<< 201 https://automationintesting.online/ui-api/booking
+   body: {"bookingdates":{"checkin":"2020-03-10","checkout":"2020-03-12"},"bookingid":115,"depositpaid":false,"firstname":"Testy","lastname":"Qaexample","roomid":2}
+Card text after submit:
+Booking Confirmed
+
+Your booking has been confirmed for the following dates:
+
+2020-03-10 - 2020-03-12
+
+Return home

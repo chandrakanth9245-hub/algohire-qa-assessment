@@ -1,0 +1,13 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-A22 confirmed bookings with no payment row at all (info / PO question)
+SELECT b.id, b.status, b.depositpaid, b.checkin FROM bookings b
+WHERE LOWER(b.status) = 'confirmed' AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.booking_id = b.id) ORDER BY b.id;
+ id |  status   | depositpaid |  checkin   
+----+-----------+-------------+------------
+  3 | confirmed | f           | 2026-03-05
+  4 | confirmed | f           | 2026-03-20
+  7 | confirmed | t           | 2026-03-18
+ 10 | confirmed | f           | 2026-04-02
+(4 rows)
+

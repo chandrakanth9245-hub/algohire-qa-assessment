@@ -1,2 +1,44 @@
-# algohire-qa-assessment
-Algohire QA Engineer Take-Home Assessment
+# Algohire QA Engineer take-home – S. Chandrakanth
+
+Public repo: https://github.com/chandrakanth9245-hub/algohire-qa-assessment
+Walkthrough video (≤ 3 min): **[TO FILL BY CHANDRAKANTH: Google Drive/Loom link, view access ON]**
+
+## Index
+| # | Deliverable | Where |
+|---|---|---|
+| 1 | This README (index, scope, environment, video, AI note) | `README.md` |
+| 2 | Report – Parts 1, 2, 4 (written findings), 6 (bug reports), 7 (strategy) | `report/report.pdf` (source `report/report.md`) |
+| 3 | 35 test cases (8 marked "automate first"; Status filled for 10 scripted runs on 06-Dec-2026, 25 still pending manual) | `test-cases/test-cases.xlsx` (+ `.csv`) |
+| 4 | Postman collection (32 requests, 9-step chained flow) + environment (secrets blank) | `api/collection.json`, `api/environment.json` |
+| 5 | SQL: required queries, 23-check data audit, constraints proof, 5.3 API repro, 5.4 bug report | `sql/queries.sql` (data: `sql/schema.sql`) |
+| 6 | Evidence – requests/responses, screenshots, query outputs, run reports | `evidence/` (see `evidence/INDEX.md`) |
+| 7 | Automation (bonus) – pytest API tests + Playwright UI test, README | `automation/` |
+| – | Scripts used to capture evidence | `tools/` |
+
+## Scope
+**In:** public booking site (rooms, reservation, contact), admin area (login, rooms, bookings, messages), the site's own `/ui-api` calls, Restful-booker API (auth, CRUD, filters, docs), the provided SQL data.
+**Out / light:** load, security attacks (not allowed), payment provider (none in UI), branding edits (shared env), cross-browser beyond [TO FILL].
+
+## Environment
+| Item | Value |
+|---|---|
+| Website | https://automationintesting.online (hosted, footer "restful-booker-platform v2.2"); not run locally |
+| API | https://restful-booker.herokuapp.com |
+| SQL | PostgreSQL 17.12 (local) – same script as dbfiddle |
+| Scripted runs | Debian 13 Linux · Python 3.13, requests 2.34 · Newman 6.2.3 · Playwright 1.65 headless Chromium 1366×900 · 6 Dec 2026, 14:10–14:30 IST |
+| Manual browser testing | [TO FILL BY CHANDRAKANTH: e.g. Chrome 1xx on Windows 11, laptop 1920×1080, dates/times] |
+
+## Top findings (details in report, evidence in `evidence/`)
+1. **BUG-01** Reservation page crashes ("This page couldn't load") when the chosen dates are already booked – 409 response body doesn't match what the UI expects.
+2. **BUG-12 / BUG-05** Public booking API accepts `depositpaid:true` and a room id that doesn't exist (orphan booking only visible via admin API).
+3. **BUG-04 / BUG-06** Restful-booker stores checkout-before-checkin, zero-night stays, and silently turns `2027-02-30` into `2027-03-02`.
+4. **DATA-01** Guests charged more than the booking total (double capture on booking 2, over-capture on booking 8).
+5. **BUG-09** `checkin` filter is exclusive although docs say `>=`.
+
+## How to re-run
+- Chained API flow: `newman run api/collection.json -e api/environment.json --env-var username=<u> --env-var password=<p> --folder "01 Chained flow (token -> create -> read -> put -> patch -> search -> delete -> 404)"`
+- SQL: `psql -d <db> -f sql/schema.sql && psql -d <db> -e -f sql/queries.sql`
+- Automation: see `automation/README.md`.
+
+## AI use (≤ 5 lines)
+[TO FILL BY CHANDRAKANTH – draft:] I used an AI assistant to speed up drafting (Postman test scripts, SQL query skeletons, report structure, helper scripts). Every finding comes from a request, browser session or query I ran; each has an evidence file. I re-ran every bug myself on [date] in [browser] and removed anything I could not reproduce or explain. Wording and priorities are my own judgement.

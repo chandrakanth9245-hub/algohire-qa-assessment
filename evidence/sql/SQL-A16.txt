@@ -1,0 +1,12 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-A16 captured payment on a cancelled booking with no refund
+SELECT b.id AS booking_id, b.status, p.id AS payment_id, p.amount, p.status AS payment_status,
+       (SELECT COUNT(*) FROM payments r WHERE r.booking_id = b.id AND r.kind = 'refund') AS refunds
+FROM bookings b JOIN payments p ON p.booking_id = b.id
+WHERE LOWER(b.status) = 'cancelled' AND p.status = 'captured';
+ booking_id |  status   | payment_id | amount | payment_status | refunds 
+------------+-----------+------------+--------+----------------+---------
+          9 | cancelled |          6 |   7600 | captured       |       0
+(1 row)
+

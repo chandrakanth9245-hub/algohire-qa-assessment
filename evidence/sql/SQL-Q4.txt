@@ -1,0 +1,21 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-Q4 nights booked per room in March 2026
+SELECT r.id AS room_id, r.room_number,
+       COALESCE(SUM(CASE WHEN b.id IS NULL THEN 0
+                         ELSE GREATEST(0, LEAST(b.checkout, DATE '2026-04-01') - GREATEST(b.checkin, DATE '2026-03-01')) END), 0) AS nights_in_march
+FROM rooms r
+LEFT JOIN bookings b ON b.room_id = r.id AND LOWER(TRIM(b.status)) = 'confirmed'
+GROUP BY r.id, r.room_number
+ORDER BY r.id;
+ room_id | room_number | nights_in_march 
+---------+-------------+-----------------
+       1 | 101         |               7
+       2 | 102         |               3
+       3 | 103         |               0
+       4 | 201         |               3
+       5 | 202         |               0
+       6 | 101         |               1
+       7 | 203         |               0
+(7 rows)
+

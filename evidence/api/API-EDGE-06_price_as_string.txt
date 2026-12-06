@@ -1,0 +1,22 @@
+# API-EDGE-06_price_as_string
+# Captured: 2026-12-06 14:12:43 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+# Note: string totalprice
+
+## REQUEST
+POST https://restful-booker.herokuapp.com/booking
+Content-Type: application/json
+Accept: application/json
+
+{"firstname": "Testy", "lastname": "QA", "totalprice": "abc", "depositpaid": true, "bookingdates": {"checkin": "2027-02-10", "checkout": "2027-02-12"}, "additionalneeds": "None"}
+
+## RESPONSE
+HTTP 200 OK  (elapsed 1632 ms)
+Content-Length: 192
+Content-Type: application/json; charset=utf-8
+Date: Sun, 06 Dec 2026 08:42:43 GMT
+Etag: W/"c0-1nFy2dcufuOUYXLA/8MWfrinpmI"
+Server: Heroku
+Via: 1.1 heroku-router
+X-Powered-By: Express
+
+{"bookingid":1036,"booking":{"firstname":"Testy","lastname":"QA","totalprice":null,"depositpaid":true,"bookingdates":{"checkin":"2027-02-10","checkout":"2027-02-12"},"additionalneeds":"None"}}

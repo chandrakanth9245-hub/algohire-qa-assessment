@@ -1,0 +1,9 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-A05 missing phone
+SELECT id, firstname, lastname, phone FROM guests WHERE phone IS NULL OR TRIM(phone) = '';
+ id | firstname | lastname | phone 
+----+-----------+----------+-------
+  3 | Arjun     | Mehta    | 
+(1 row)
+

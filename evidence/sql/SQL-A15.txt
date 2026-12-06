@@ -1,0 +1,12 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-A15 captured amount differs from booking totalprice
+SELECT b.id AS booking_id, b.status, b.totalprice, SUM(p.amount) AS captured_total, SUM(p.amount) - b.totalprice AS difference
+FROM bookings b JOIN payments p ON p.booking_id = b.id AND p.status = 'captured'
+GROUP BY b.id, b.status, b.totalprice HAVING SUM(p.amount) <> b.totalprice ORDER BY b.id;
+ booking_id |  status   | totalprice | captured_total | difference 
+------------+-----------+------------+----------------+------------
+          2 | confirmed |       7500 |          15000 |       7500
+          8 | Confirmed |      21000 |          25000 |       4000
+(2 rows)
+

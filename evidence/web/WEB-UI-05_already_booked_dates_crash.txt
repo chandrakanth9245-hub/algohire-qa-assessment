@@ -1,0 +1,11 @@
+# WEB-UI-05_already_booked_dates_crash - headless Chromium (Playwright) on Linux box, 1366x900, 2026-12-06 14:23:06 IST
+SETUP via API: POST /ui-api/booking {"roomid": 3, "firstname": "Setupy", "lastname": "Qaexample", "depositpaid": false, "email": "setup.qa@example.com", "phone": "01234567890", "bookingdates": {"checkin": "2027-11-02", "checkout": "2027-11-04"}}
+ -> 201 {"bookingdates":{"checkin":"2027-11-02","checkout":"2027-11-04"},"bookingid":116,"depositpaid":false,"firstname":"Setupy","lastname":"Qaexample","roomid":3}
+URL: https://automationintesting.online/reservation/3?checkin=2027-11-02&checkout=2027-11-04
+>> POST https://automationintesting.online/ui-api/booking
+   body: {"roomid":3,"firstname":"Testy","lastname":"Qaexample","depositpaid":false,"bookingdates":{"checkin":"2027-11-02","checkout":"2027-11-04"},"email":"testy.qa@example.com","phone":"01234567890"}
+console.error: Failed to load resource: the server responded with a status of 409 ()
+pageerror: Cannot read properties of undefined (reading 'length')
+<< 409 https://automationintesting.online/ui-api/booking
+   body: {"error":"Failed to create booking"}
+Page text after submit: This page couldn’t load |  | Reload to try again, or go back. |  | Reload | Back

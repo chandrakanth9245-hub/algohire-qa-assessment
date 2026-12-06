@@ -1,0 +1,15 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-Q2 guests with more than one booking (GROUP BY + HAVING)
+SELECT g.id AS guest_id, g.firstname, g.lastname, g.email, COUNT(*) AS bookings
+FROM bookings b JOIN guests g ON g.id = b.guest_id
+GROUP BY g.id, g.firstname, g.lastname, g.email
+HAVING COUNT(*) > 1
+ORDER BY bookings DESC, g.id;
+ guest_id | firstname | lastname |           email           | bookings 
+----------+-----------+----------+---------------------------+----------
+        1 | Rahul     | Verma    | rahul.verma@example.com   |        2
+        2 | Meera     | Nair     | meera.nair@example.com    |        2
+        6 | Daniel    | Joseph   | daniel.joseph@example.com |        2
+(3 rows)
+

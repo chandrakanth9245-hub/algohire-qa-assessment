@@ -1,0 +1,390 @@
+=== SQL-Q1 rooms with confirmed booking count and total booked value (0 when none)
+SELECT r.id AS room_id, r.room_number, r.room_type,
+       COUNT(b.id)                    AS confirmed_bookings,
+       COALESCE(SUM(b.totalprice), 0) AS total_booked_value
+FROM rooms r
+LEFT JOIN bookings b ON b.room_id = r.id AND LOWER(TRIM(b.status)) = 'confirmed'
+GROUP BY r.id, r.room_number, r.room_type
+ORDER BY r.id;
+ room_id | room_number | room_type | confirmed_bookings | total_booked_value 
+---------+-------------+-----------+--------------------+--------------------
+       1 | 101         | Single    |                  2 |              17500
+       2 | 102         | Double    |                  3 |              28000
+       3 | 103         | Twin      |                  1 |               3800
+       4 | 201         | Family    |                  2 |              40500
+       5 | 202         | Suite     |                  0 |                  0
+       6 | 101         | Double    |                  1 |               4000
+       7 | 203         | Single    |                  0 |                  0
+(7 rows)
+
+=== SQL-Q1b same query with exact-case status filter (shows the casing trap)
+SELECT r.id AS room_id, COUNT(b.id) AS confirmed_bookings, COALESCE(SUM(b.totalprice),0) AS total_booked_value
+FROM rooms r LEFT JOIN bookings b ON b.room_id = r.id AND b.status = 'confirmed'
+GROUP BY r.id ORDER BY r.id;
+ room_id | confirmed_bookings | total_booked_value 
+---------+--------------------+--------------------
+       1 |                  2 |              17500
+       2 |                  3 |              28000
+       3 |                  1 |               3800
+       4 |                  1 |              19500
+       5 |                  0 |                  0
+       6 |                  1 |               4000
+       7 |                  0 |                  0
+(7 rows)
+
+=== SQL-Q2 guests with more than one booking (GROUP BY + HAVING)
+SELECT g.id AS guest_id, g.firstname, g.lastname, g.email, COUNT(*) AS bookings
+FROM bookings b JOIN guests g ON g.id = b.guest_id
+GROUP BY g.id, g.firstname, g.lastname, g.email
+HAVING COUNT(*) > 1
+ORDER BY bookings DESC, g.id;
+ guest_id | firstname | lastname |           email           | bookings 
+----------+-----------+----------+---------------------------+----------
+        1 | Rahul     | Verma    | rahul.verma@example.com   |        2
+        2 | Meera     | Nair     | meera.nair@example.com    |        2
+        6 | Daniel    | Joseph   | daniel.joseph@example.com |        2
+(3 rows)
+
+=== SQL-Q2b same, grouping by normalised email (real person, not row id)
+SELECT LOWER(g.email) AS person_email, COUNT(*) AS bookings, ARRAY_AGG(DISTINCT g.id) AS guest_ids
+FROM bookings b JOIN guests g ON g.id = b.guest_id
+GROUP BY LOWER(g.email) HAVING COUNT(*) > 1;
+       person_email        | bookings | guest_ids 
+---------------------------+----------+-----------
+ daniel.joseph@example.com |        2 | {6}
+ meera.nair@example.com    |        2 | {2}
+ rahul.verma@example.com   |        3 | {1,4}
+(3 rows)
+
+=== SQL-Q3 rooms free every night from 2026-03-12 to the morning of 2026-03-14
+SELECT r.id AS room_id, r.room_number, r.room_type, r.price_per_night
+FROM rooms r
+WHERE NOT EXISTS (
+  SELECT 1 FROM bookings b
+  WHERE b.room_id = r.id
+    AND LOWER(TRIM(b.status)) <> 'cancelled'
+    AND b.checkin  < DATE '2026-03-14'
+    AND b.checkout > DATE '2026-03-12')
+ORDER BY r.id;
+ room_id | room_number | room_type | price_per_night 
+---------+-------------+-----------+-----------------
+       2 | 102         | Double    |            4000
+       3 | 103         | Twin      |            3800
+       4 | 201         | Family    |            6500
+       5 | 202         | Suite     |                
+       7 | 203         | Single    |               0
+(5 rows)
+
+=== SQL-Q4 nights booked per room in March 2026
+SELECT r.id AS room_id, r.room_number,
+       COALESCE(SUM(CASE WHEN b.id IS NULL THEN 0
+                         ELSE GREATEST(0, LEAST(b.checkout, DATE '2026-04-01') - GREATEST(b.checkin, DATE '2026-03-01')) END), 0) AS nights_in_march
+FROM rooms r
+LEFT JOIN bookings b ON b.room_id = r.id AND LOWER(TRIM(b.status)) = 'confirmed'
+GROUP BY r.id, r.room_number
+ORDER BY r.id;
+ room_id | room_number | nights_in_march 
+---------+-------------+-----------------
+       1 | 101         |               7
+       2 | 102         |               3
+       3 | 103         |               0
+       4 | 201         |               3
+       5 | 202         |               0
+       6 | 101         |               1
+       7 | 203         |               0
+(7 rows)
+
+=== SQL-A01 duplicate room numbers
+SELECT room_number, COUNT(*) AS n, ARRAY_AGG(id ORDER BY id) AS room_ids, ARRAY_AGG(room_type ORDER BY id) AS types
+FROM rooms GROUP BY room_number HAVING COUNT(*) > 1;
+ room_number | n | room_ids |      types      
+-------------+---+----------+-----------------
+ 101         | 2 | {1,6}    | {Single,Double}
+(1 row)
+
+=== SQL-A02 rooms with missing or zero price
+SELECT id, room_number, room_type, price_per_night FROM rooms
+WHERE price_per_night IS NULL OR price_per_night <= 0;
+ id | room_number | room_type | price_per_night 
+----+-------------+-----------+-----------------
+  5 | 202         | Suite     |                
+  7 | 203         | Single    |               0
+(2 rows)
+
+=== SQL-A03 duplicate guests (same email ignoring case)
+SELECT LOWER(email) AS email_normalised, COUNT(*) AS n, ARRAY_AGG(id ORDER BY id) AS guest_ids, ARRAY_AGG(phone ORDER BY id) AS phones
+FROM guests GROUP BY LOWER(email) HAVING COUNT(*) > 1;
+    email_normalised     | n | guest_ids |         phones          
+-------------------------+---+-----------+-------------------------
+ rahul.verma@example.com | 2 | {1,4}     | {9800000001,9800000001}
+(1 row)
+
+=== SQL-A04 invalid email format
+SELECT id, firstname, lastname, email FROM guests
+WHERE email IS NULL OR email !~* '^[^@\s]+@[^@\s]+\.[^@\s]+$';
+ id | firstname | lastname |         email          
+----+-----------+----------+------------------------
+  5 | Fatima    | Khan     | fatima.khanexample.com
+(1 row)
+
+=== SQL-A05 missing phone
+SELECT id, firstname, lastname, phone FROM guests WHERE phone IS NULL OR TRIM(phone) = '';
+ id | firstname | lastname | phone 
+----+-----------+----------+-------
+  3 | Arjun     | Mehta    | 
+(1 row)
+
+=== SQL-A06 checkout before checkin
+SELECT id, room_id, guest_id, checkin, checkout, checkout - checkin AS nights, status FROM bookings WHERE checkout < checkin;
+ id | room_id | guest_id |  checkin   |  checkout  | nights |  status   
+----+---------+----------+------------+------------+--------+-----------
+  3 |       2 |        3 | 2026-03-05 | 2026-03-03 |     -2 | confirmed
+(1 row)
+
+=== SQL-A07 zero-night stay (checkin = checkout) that still has a price
+SELECT id, room_id, checkin, checkout, totalprice, status FROM bookings WHERE checkout = checkin;
+ id | room_id |  checkin   |  checkout  | totalprice |  status   
+----+---------+------------+------------+------------+-----------
+  4 |       3 | 2026-03-20 | 2026-03-20 |       3800 | confirmed
+(1 row)
+
+=== SQL-A08 booking created after the stay had already ended / started
+SELECT id, checkin, checkout, created_at FROM bookings WHERE created_at::date > checkin;
+ id |  checkin   |  checkout  |     created_at      
+----+------------+------------+---------------------
+  5 | 2026-02-10 | 2026-02-13 | 2026-02-20 12:00:00
+(1 row)
+
+=== SQL-A09 bookings pointing to a room that does not exist
+SELECT b.id, b.room_id, b.guest_id, b.totalprice FROM bookings b LEFT JOIN rooms r ON r.id = b.room_id WHERE r.id IS NULL;
+ id | room_id | guest_id | totalprice 
+----+---------+----------+------------
+  6 |       9 |        7 |       2500
+(1 row)
+
+=== SQL-A10 bookings pointing to a guest that does not exist
+SELECT b.id, b.room_id, b.guest_id FROM bookings b LEFT JOIN guests g ON g.id = b.guest_id WHERE g.id IS NULL;
+ id | room_id | guest_id 
+----+---------+----------
+  7 |       2 |       42
+(1 row)
+
+=== SQL-A11 payments for a booking that does not exist
+SELECT p.* FROM payments p LEFT JOIN bookings b ON b.id = p.booking_id WHERE b.id IS NULL;
+ id | booking_id | amount |  kind  |  status  |       paid_at       
+----+------------+--------+--------+----------+---------------------
+  7 |         15 |   4000 | charge | captured | 2026-02-24 13:00:00
+(1 row)
+
+=== SQL-A12 messages from a guest that does not exist
+SELECT m.* FROM messages m LEFT JOIN guests g ON g.id = m.guest_id WHERE g.id IS NULL;
+ id | guest_id |    subject     |     created_at      | is_read 
+----+----------+----------------+---------------------+---------
+  3 |       99 | Refund request | 2026-02-23 18:30:00 | f
+(1 row)
+
+=== SQL-A13 inconsistent status values (casing)
+SELECT status, COUNT(*) AS n, ARRAY_AGG(id ORDER BY id) AS booking_ids FROM bookings GROUP BY status ORDER BY status;
+  status   | n |      booking_ids      
+-----------+---+-----------------------
+ Confirmed | 1 | {8}
+ cancelled | 1 | {9}
+ confirmed | 9 | {1,2,3,4,5,6,7,10,11}
+(3 rows)
+
+=== SQL-A14 duplicate payments (same booking, amount, time)
+SELECT booking_id, amount, paid_at, COUNT(*) AS n, ARRAY_AGG(id ORDER BY id) AS payment_ids
+FROM payments WHERE status = 'captured' GROUP BY booking_id, amount, paid_at HAVING COUNT(*) > 1;
+ booking_id | amount |       paid_at       | n | payment_ids 
+------------+--------+---------------------+---+-------------
+          2 |   7500 | 2026-02-03 11:31:00 | 2 | {2,3}
+(1 row)
+
+=== SQL-A15 captured amount differs from booking totalprice
+SELECT b.id AS booking_id, b.status, b.totalprice, SUM(p.amount) AS captured_total, SUM(p.amount) - b.totalprice AS difference
+FROM bookings b JOIN payments p ON p.booking_id = b.id AND p.status = 'captured'
+GROUP BY b.id, b.status, b.totalprice HAVING SUM(p.amount) <> b.totalprice ORDER BY b.id;
+ booking_id |  status   | totalprice | captured_total | difference 
+------------+-----------+------------+----------------+------------
+          2 | confirmed |       7500 |          15000 |       7500
+          8 | Confirmed |      21000 |          25000 |       4000
+(2 rows)
+
+=== SQL-A16 captured payment on a cancelled booking with no refund
+SELECT b.id AS booking_id, b.status, p.id AS payment_id, p.amount, p.status AS payment_status,
+       (SELECT COUNT(*) FROM payments r WHERE r.booking_id = b.id AND r.kind = 'refund') AS refunds
+FROM bookings b JOIN payments p ON p.booking_id = b.id
+WHERE LOWER(b.status) = 'cancelled' AND p.status = 'captured';
+ booking_id |  status   | payment_id | amount | payment_status | refunds 
+------------+-----------+------------+--------+----------------+---------
+          9 | cancelled |          6 |   7600 | captured       |       0
+(1 row)
+
+=== SQL-A17 depositpaid = TRUE but no captured payment
+SELECT b.id, b.status, b.depositpaid, b.totalprice,
+       COALESCE(STRING_AGG(p.id || ':' || p.status, ', '), 'no payment') AS payments
+FROM bookings b LEFT JOIN payments p ON p.booking_id = b.id
+WHERE b.depositpaid AND NOT EXISTS (SELECT 1 FROM payments c WHERE c.booking_id = b.id AND c.status = 'captured')
+GROUP BY b.id, b.status, b.depositpaid, b.totalprice ORDER BY b.id;
+ id |  status   | depositpaid | totalprice |  payments  
+----+-----------+-------------+------------+------------
+  7 | confirmed | t           |      12000 | no payment
+ 11 | confirmed | t           |       4000 | 8:failed
+(2 rows)
+
+=== SQL-A18 payment recorded before the booking existed
+SELECT p.id AS payment_id, p.booking_id, p.paid_at, b.created_at AS booking_created_at, b.created_at - p.paid_at AS gap
+FROM payments p JOIN bookings b ON b.id = p.booking_id WHERE p.paid_at < b.created_at;
+ payment_id | booking_id |       paid_at       | booking_created_at  |   gap    
+------------+------------+---------------------+---------------------+----------
+          9 |          6 | 2026-02-15 08:40:00 | 2026-02-15 08:45:00 | 00:05:00
+(1 row)
+
+=== SQL-A19 overlapping live bookings for the same room (double booking)
+SELECT a.room_id, a.id AS booking_a, b.id AS booking_b, a.checkin AS a_in, a.checkout AS a_out, b.checkin AS b_in, b.checkout AS b_out
+FROM bookings a JOIN bookings b ON a.room_id = b.room_id AND a.id < b.id
+WHERE LOWER(a.status) <> 'cancelled' AND LOWER(b.status) <> 'cancelled'
+  AND a.checkout > a.checkin AND b.checkout > b.checkin
+  AND a.checkin < b.checkout AND b.checkin < a.checkout;
+ room_id | booking_a | booking_b |    a_in    |   a_out    |    b_in    |   b_out    
+---------+-----------+-----------+------------+------------+------------+------------
+       1 |         1 |         2 | 2026-03-10 | 2026-03-14 | 2026-03-12 | 2026-03-15
+(1 row)
+
+=== SQL-A20 totalprice does not equal nights x price_per_night
+SELECT b.id, b.room_id, b.checkin, b.checkout, (b.checkout - b.checkin) AS nights, r.price_per_night,
+       (b.checkout - b.checkin) * r.price_per_night AS expected_total, b.totalprice, b.totalprice - (b.checkout - b.checkin) * r.price_per_night AS difference
+FROM bookings b JOIN rooms r ON r.id = b.room_id
+WHERE b.totalprice IS DISTINCT FROM (b.checkout - b.checkin) * r.price_per_night ORDER BY b.id;
+ id | room_id |  checkin   |  checkout  | nights | price_per_night | expected_total | totalprice | difference 
+----+---------+------------+------------+--------+-----------------+----------------+------------+------------
+  3 |       2 | 2026-03-05 | 2026-03-03 |     -2 |            4000 |          -8000 |       8000 |      16000
+  4 |       3 | 2026-03-20 | 2026-03-20 |      0 |            3800 |              0 |       3800 |       3800
+  8 |       4 | 2026-03-25 | 2026-03-28 |      3 |            6500 |          19500 |      21000 |       1500
+(3 rows)
+
+=== SQL-A21 booking or message created before the guest record existed
+SELECT 'booking' AS kind, b.id, g.id AS guest_id, g.created_at AS guest_created, b.created_at AS child_created
+FROM bookings b JOIN guests g ON g.id = b.guest_id WHERE b.created_at::date < g.created_at
+UNION ALL
+SELECT 'message', m.id, g.id, g.created_at, m.created_at
+FROM messages m JOIN guests g ON g.id = m.guest_id WHERE m.created_at::date < g.created_at
+ORDER BY 1, 2;
+  kind   | id | guest_id | guest_created |    child_created    
+---------+----+----------+---------------+---------------------
+ booking |  9 |        8 | 2026-02-25    | 2026-02-22 07:40:00
+ message |  4 |        8 | 2026-02-25    | 2026-02-22 07:45:00
+(2 rows)
+
+=== SQL-A22 confirmed bookings with no payment row at all (info / PO question)
+SELECT b.id, b.status, b.depositpaid, b.checkin FROM bookings b
+WHERE LOWER(b.status) = 'confirmed' AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.booking_id = b.id) ORDER BY b.id;
+ id |  status   | depositpaid |  checkin   
+----+-----------+-------------+------------
+  3 | confirmed | f           | 2026-03-05
+  4 | confirmed | f           | 2026-03-20
+  7 | confirmed | t           | 2026-03-18
+ 10 | confirmed | f           | 2026-04-02
+(4 rows)
+
+=== SQL-A23 NULL checks on key columns (sanity: should return 0 rows)
+SELECT id FROM bookings WHERE room_id IS NULL OR guest_id IS NULL OR checkin IS NULL OR checkout IS NULL OR totalprice IS NULL OR status IS NULL;
+ id 
+----
+(0 rows)
+
+=== SQL-SUMMARY one-row-per-issue count
+SELECT 'A01 duplicate room_number' AS rule, COUNT(*) FROM (SELECT room_number FROM rooms GROUP BY 1 HAVING COUNT(*)>1) x
+UNION ALL SELECT 'A02 null/zero price', COUNT(*) FROM rooms WHERE price_per_night IS NULL OR price_per_night<=0
+UNION ALL SELECT 'A06 checkout<checkin', COUNT(*) FROM bookings WHERE checkout<checkin
+UNION ALL SELECT 'A07 zero night', COUNT(*) FROM bookings WHERE checkout=checkin
+UNION ALL SELECT 'A09 orphan room', COUNT(*) FROM bookings b WHERE NOT EXISTS (SELECT 1 FROM rooms r WHERE r.id=b.room_id)
+UNION ALL SELECT 'A10 orphan guest', COUNT(*) FROM bookings b WHERE NOT EXISTS (SELECT 1 FROM guests g WHERE g.id=b.guest_id)
+UNION ALL SELECT 'A11 orphan payment', COUNT(*) FROM payments p WHERE NOT EXISTS (SELECT 1 FROM bookings b WHERE b.id=p.booking_id)
+UNION ALL SELECT 'A12 orphan message', COUNT(*) FROM messages m WHERE NOT EXISTS (SELECT 1 FROM guests g WHERE g.id=m.guest_id);
+           rule            | count 
+---------------------------+-------
+ A01 duplicate room_number |     1
+ A02 null/zero price       |     2
+ A06 checkout<checkin      |     1
+ A07 zero night            |     1
+ A09 orphan room           |     1
+ A10 orphan guest          |     1
+ A11 orphan payment        |     1
+ A12 orphan message        |     1
+(8 rows)
+
+=== SQL-C01 constraints would have blocked the bad rows (run inside a rolled-back transaction)
+BEGIN;
+BEGIN
+SAVEPOINT s;
+SAVEPOINT
+ALTER TABLE bookings ADD CONSTRAINT chk_dates CHECK (checkout > checkin);
+psql:sql/queries.sql:210: ERROR:  check constraint "chk_dates" of relation "bookings" is violated by some row
+ROLLBACK TO s;
+ROLLBACK
+SAVEPOINT s;
+SAVEPOINT
+ALTER TABLE bookings ADD CONSTRAINT chk_status CHECK (status IN ('confirmed','cancelled'));
+psql:sql/queries.sql:211: ERROR:  check constraint "chk_status" of relation "bookings" is violated by some row
+ROLLBACK TO s;
+ROLLBACK
+SAVEPOINT s;
+SAVEPOINT
+ALTER TABLE rooms ADD CONSTRAINT chk_price CHECK (price_per_night IS NOT NULL AND price_per_night > 0);
+psql:sql/queries.sql:212: ERROR:  check constraint "chk_price" of relation "rooms" is violated by some row
+ROLLBACK TO s;
+ROLLBACK
+SAVEPOINT s;
+SAVEPOINT
+CREATE UNIQUE INDEX ux_room_number ON rooms(room_number);
+psql:sql/queries.sql:213: ERROR:  could not create unique index "ux_room_number"
+DETAIL:  Key (room_number)=(101) is duplicated.
+ROLLBACK TO s;
+ROLLBACK
+SAVEPOINT s;
+SAVEPOINT
+CREATE UNIQUE INDEX ux_guest_email ON guests(LOWER(email));
+psql:sql/queries.sql:214: ERROR:  could not create unique index "ux_guest_email"
+DETAIL:  Key (lower(email))=(rahul.verma@example.com) is duplicated.
+ROLLBACK TO s;
+ROLLBACK
+SAVEPOINT s;
+SAVEPOINT
+ALTER TABLE bookings ADD CONSTRAINT fk_room FOREIGN KEY (room_id) REFERENCES rooms(id);
+psql:sql/queries.sql:215: ERROR:  insert or update on table "bookings" violates foreign key constraint "fk_room"
+DETAIL:  Key (room_id)=(9) is not present in table "rooms".
+ROLLBACK TO s;
+ROLLBACK
+SAVEPOINT s;
+SAVEPOINT
+ALTER TABLE bookings ADD CONSTRAINT fk_guest FOREIGN KEY (guest_id) REFERENCES guests(id);
+psql:sql/queries.sql:216: ERROR:  insert or update on table "bookings" violates foreign key constraint "fk_guest"
+DETAIL:  Key (guest_id)=(42) is not present in table "guests".
+ROLLBACK TO s;
+ROLLBACK
+SAVEPOINT s;
+SAVEPOINT
+ALTER TABLE payments ADD CONSTRAINT fk_booking FOREIGN KEY (booking_id) REFERENCES bookings(id);
+psql:sql/queries.sql:217: ERROR:  insert or update on table "payments" violates foreign key constraint "fk_booking"
+DETAIL:  Key (booking_id)=(15) is not present in table "bookings".
+ROLLBACK TO s;
+ROLLBACK
+SAVEPOINT s;
+SAVEPOINT
+ALTER TABLE messages ADD CONSTRAINT fk_msg_guest FOREIGN KEY (guest_id) REFERENCES guests(id);
+psql:sql/queries.sql:218: ERROR:  insert or update on table "messages" violates foreign key constraint "fk_msg_guest"
+DETAIL:  Key (guest_id)=(99) is not present in table "guests".
+ROLLBACK TO s;
+ROLLBACK
+SAVEPOINT s;
+SAVEPOINT
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+CREATE EXTENSION
+ALTER TABLE bookings ADD CONSTRAINT no_overlap EXCLUDE USING gist (room_id WITH =, daterange(checkin, checkout) WITH &&) WHERE (LOWER(status) <> 'cancelled' AND checkout > checkin);
+psql:sql/queries.sql:219: ERROR:  could not create exclusion constraint "no_overlap"
+DETAIL:  Key (room_id, daterange(checkin, checkout))=(1, [2026-03-10,2026-03-14)) conflicts with key (room_id, daterange(checkin, checkout))=(1, [2026-03-12,2026-03-15)).
+ROLLBACK TO s;
+ROLLBACK
+ROLLBACK;
+ROLLBACK

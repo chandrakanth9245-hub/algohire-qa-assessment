@@ -1,0 +1,21 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-Q3 rooms free every night from 2026-03-12 to the morning of 2026-03-14
+SELECT r.id AS room_id, r.room_number, r.room_type, r.price_per_night
+FROM rooms r
+WHERE NOT EXISTS (
+  SELECT 1 FROM bookings b
+  WHERE b.room_id = r.id
+    AND LOWER(TRIM(b.status)) <> 'cancelled'
+    AND b.checkin  < DATE '2026-03-14'
+    AND b.checkout > DATE '2026-03-12')
+ORDER BY r.id;
+ room_id | room_number | room_type | price_per_night 
+---------+-------------+-----------+-----------------
+       2 | 102         | Double    |            4000
+       3 | 103         | Twin      |            3800
+       4 | 201         | Family    |            6500
+       5 | 202         | Suite     |                
+       7 | 203         | Single    |               0
+(5 rows)
+

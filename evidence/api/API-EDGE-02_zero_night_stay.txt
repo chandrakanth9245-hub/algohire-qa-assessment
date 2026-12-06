@@ -1,0 +1,22 @@
+# API-EDGE-02_zero_night_stay
+# Captured: 2026-12-06 14:12:37 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+# Note: checkin == checkout (mirrors SQL booking 4)
+
+## REQUEST
+POST https://restful-booker.herokuapp.com/booking
+Content-Type: application/json
+Accept: application/json
+
+{"firstname": "Testy", "lastname": "QA", "totalprice": 200, "depositpaid": true, "bookingdates": {"checkin": "2027-03-20", "checkout": "2027-03-20"}, "additionalneeds": "None"}
+
+## RESPONSE
+HTTP 200 OK  (elapsed 1689 ms)
+Content-Length: 190
+Content-Type: application/json; charset=utf-8
+Date: Sun, 06 Dec 2026 08:42:36 GMT
+Etag: W/"be-/H30RtTZ99/zYCWJynbCwBJNVKs"
+Server: Heroku
+Via: 1.1 heroku-router
+X-Powered-By: Express
+
+{"bookingid":978,"booking":{"firstname":"Testy","lastname":"QA","totalprice":200,"depositpaid":true,"bookingdates":{"checkin":"2027-03-20","checkout":"2027-03-20"},"additionalneeds":"None"}}

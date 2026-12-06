@@ -1,0 +1,21 @@
+# Cleanup of test data created during probing (2026-12-06 IST)
+DELETE https://automationintesting.online/ui-api/booking/29 -> 200 {"success":true}
+DELETE https://automationintesting.online/ui-api/booking/30 -> 200 {"success":true}
+DELETE https://automationintesting.online/ui-api/booking/31 -> 200 {"success":true}
+DELETE https://automationintesting.online/ui-api/booking/32 -> 200 {"success":true}
+DELETE https://restful-booker.herokuapp.com/booking/626 (basic auth) -> 201 Created
+DELETE https://restful-booker.herokuapp.com/booking/962 (basic auth) -> 201 Created
+DELETE https://restful-booker.herokuapp.com/booking/978 (basic auth) -> 201 Created
+DELETE https://restful-booker.herokuapp.com/booking/996 (basic auth) -> 201 Created
+DELETE https://restful-booker.herokuapp.com/booking/1016 (basic auth) -> 201 Created
+DELETE https://restful-booker.herokuapp.com/booking/1023 (basic auth) -> 201 Created
+DELETE https://restful-booker.herokuapp.com/booking/1036 (basic auth) -> 201 Created
+DELETE https://restful-booker.herokuapp.com/booking/1054 (basic auth) -> 201 Created
+DELETE https://restful-booker.herokuapp.com/booking/1069 (basic auth) -> 201 Created
+DELETE https://restful-booker.herokuapp.com/booking/1083 (basic auth) -> 201 Created
+DELETE https://restful-booker.herokuapp.com/booking/1104 (basic auth) -> 201 Created
+DELETE https://restful-booker.herokuapp.com/booking/1114 (basic auth) -> 201 Created
+DELETE https://restful-booker.herokuapp.com/booking/1202 (basic auth) -> 201 Created
+DELETE https://restful-booker.herokuapp.com/booking/1319 (basic auth) -> 201 Created
+DELETE https://automationintesting.online/ui-api/booking/115 -> 200 {"success":true}
+DELETE https://automationintesting.online/ui-api/booking/116 -> 200 {"success":true}

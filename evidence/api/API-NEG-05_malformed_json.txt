@@ -1,0 +1,22 @@
+# API-NEG-05_malformed_json
+# Captured: 2026-12-06 14:12:56 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+# Note: malformed JSON body
+
+## REQUEST
+POST https://restful-booker.herokuapp.com/booking
+Content-Type: application/json
+Accept: application/json
+
+{"firstname":"Testy",
+
+## RESPONSE
+HTTP 400 Bad Request  (elapsed 1673 ms)
+Content-Length: 11
+Content-Type: text/plain; charset=utf-8
+Date: Sun, 06 Dec 2026 08:42:56 GMT
+Etag: W/"b-EFiDB1U+dmqzx9Mo2UjcZ1SJPO8"
+Server: Heroku
+Via: 1.1 heroku-router
+X-Powered-By: Express
+
+Bad Request

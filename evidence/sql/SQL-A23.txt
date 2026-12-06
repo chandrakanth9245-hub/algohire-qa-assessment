@@ -1,0 +1,8 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-A23 NULL checks on key columns (sanity: should return 0 rows)
+SELECT id FROM bookings WHERE room_id IS NULL OR guest_id IS NULL OR checkin IS NULL OR checkout IS NULL OR totalprice IS NULL OR status IS NULL;
+ id 
+----
+(0 rows)
+

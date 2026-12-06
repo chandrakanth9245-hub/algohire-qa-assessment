@@ -1,0 +1,22 @@
+# API-AUTH-01b_token_for_batch2
+# Captured: 2026-12-06 14:12:34 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+
+
+## REQUEST
+POST https://restful-booker.herokuapp.com/auth
+Content-Type: application/json
+Accept: application/json
+
+{"username": "admin", "password": "***MASKED***"}
+
+## RESPONSE
+HTTP 200 OK  (elapsed 1614 ms)
+Content-Length: 27
+Content-Type: application/json; charset=utf-8
+Date: Sun, 06 Dec 2026 08:42:33 GMT
+Etag: W/"1b-qAo07k4r5t47v0uwuNJSGNlIvfg"
+Server: Heroku
+Via: 1.1 heroku-router
+X-Powered-By: Express
+
+{"token":"***MASKED***"}

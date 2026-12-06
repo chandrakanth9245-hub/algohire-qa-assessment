@@ -1,0 +1,13 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-Q2b same, grouping by normalised email (real person, not row id)
+SELECT LOWER(g.email) AS person_email, COUNT(*) AS bookings, ARRAY_AGG(DISTINCT g.id) AS guest_ids
+FROM bookings b JOIN guests g ON g.id = b.guest_id
+GROUP BY LOWER(g.email) HAVING COUNT(*) > 1;
+       person_email        | bookings | guest_ids 
+---------------------------+----------+-----------
+ daniel.joseph@example.com |        2 | {6}
+ meera.nair@example.com    |        2 | {2}
+ rahul.verma@example.com   |        3 | {1,4}
+(3 rows)
+

@@ -1,0 +1,17 @@
+# pytest run 2026-12-06 14:23:55 IST on Linux box, Python 3.13.5, creds via env vars
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /workspace/algohire-qa-kit/automation
+configfile: pytest.ini
+collecting ... collected 4 items
+
+test_ui_booking.py::test_tc07_booked_dates_show_clear_message XFAIL      [ 25%]
+test_website_api.py::test_tc15_checkout_before_checkin_rejected PASSED   [ 50%]
+test_website_api.py::test_tc17_booking_for_unknown_room_rejected XFAIL   [ 75%]
+test_website_api.py::test_tc22_admin_booking_list_requires_auth PASSED   [100%]
+
+=========================== short test summary info ============================
+XFAIL test_ui_booking.py::test_tc07_booked_dates_show_clear_message - BUG-01: reservation page crashes on 409 'Failed to create booking'
+XFAIL test_website_api.py::test_tc17_booking_for_unknown_room_rejected - BUG-05: API creates bookings for room ids that do not exist (WEB-05)
+========================= 2 passed, 2 xfailed in 8.60s =========================

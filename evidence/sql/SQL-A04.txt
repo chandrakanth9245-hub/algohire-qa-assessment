@@ -1,0 +1,10 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-A04 invalid email format
+SELECT id, firstname, lastname, email FROM guests
+WHERE email IS NULL OR email !~* '^[^@\s]+@[^@\s]+\.[^@\s]+$';
+ id | firstname | lastname |         email          
+----+-----------+----------+------------------------
+  5 | Fatima    | Khan     | fatima.khanexample.com
+(1 row)
+

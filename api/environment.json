@@ -1,0 +1,40 @@
+{
+  "id": "algohire-restful-booker-env",
+  "name": "restful-booker (public)",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "https://restful-booker.herokuapp.com",
+      "enabled": true
+    },
+    {
+      "key": "username",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "password",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "bookingid",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "maxResponseMs",
+      "value": "3000",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

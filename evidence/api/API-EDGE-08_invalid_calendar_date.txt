@@ -1,0 +1,22 @@
+# API-EDGE-08_invalid_calendar_date
+# Captured: 2026-12-06 14:12:46 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+# Note: impossible dates
+
+## REQUEST
+POST https://restful-booker.herokuapp.com/booking
+Content-Type: application/json
+Accept: application/json
+
+{"firstname": "Testy", "lastname": "QA", "totalprice": 200, "depositpaid": true, "bookingdates": {"checkin": "2027-02-30", "checkout": "2027-02-31"}, "additionalneeds": "None"}
+
+## RESPONSE
+HTTP 200 OK  (elapsed 1614 ms)
+Content-Length: 191
+Content-Type: application/json; charset=utf-8
+Date: Sun, 06 Dec 2026 08:42:46 GMT
+Etag: W/"bf-D4xxY13w1EBs0weAZ35ZrwCfPdE"
+Server: Heroku
+Via: 1.1 heroku-router
+X-Powered-By: Express
+
+{"bookingid":1069,"booking":{"firstname":"Testy","lastname":"QA","totalprice":200,"depositpaid":true,"bookingdates":{"checkin":"2027-03-02","checkout":"2027-03-03"},"additionalneeds":"None"}}

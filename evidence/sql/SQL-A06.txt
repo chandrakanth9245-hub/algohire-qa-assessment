@@ -1,0 +1,9 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-A06 checkout before checkin
+SELECT id, room_id, guest_id, checkin, checkout, checkout - checkin AS nights, status FROM bookings WHERE checkout < checkin;
+ id | room_id | guest_id |  checkin   |  checkout  | nights |  status   
+----+---------+----------+------------+------------+--------+-----------
+  3 |       2 |        3 | 2026-03-05 | 2026-03-03 |     -2 | confirmed
+(1 row)
+

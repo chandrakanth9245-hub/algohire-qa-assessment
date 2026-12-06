@@ -1,0 +1,26 @@
+# WEB-10_room1_report
+# Captured: 2026-12-06 14:14:12 IST | tool: python requests 2.34.2 from a Linux box (curl-equivalent)
+# Note: unavailable dates shown in calendar
+
+## REQUEST
+GET https://automationintesting.online/ui-api/report/room/1
+Content-Type: application/json
+Accept: application/json
+
+## RESPONSE
+HTTP 200 OK  (elapsed 199 ms)
+Date: Sun, 06 Dec 2026 08:44:12 GMT
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+x-railway-request-id: nI71zmnuQtG24HahvEOTxA
+x-railway-edge: iad1
+x-hikari-trace: iad1.dh1s
+cf-cache-status: DYNAMIC
+Content-Encoding: gzip
+CF-RAY: a65a01e2decc8e10-IAD
+alt-svc: h3=":443"; ma=86400
+
+[{"end":"2026-02-05","start":"2026-02-01","title":"Unavailable"},{"end":"2027-08-12","start":"2027-08-10","title":"Unavailable"},{"end":"2020-01-12","start":"2020-01-10","title":"Unavailable"},{"end":"2027-08-26","start":"2027-08-24","title":"Unavailable"}]

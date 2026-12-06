@@ -1,0 +1,10 @@
+# Output from PostgreSQL 17.12 (local, Debian) running sql/schema.sql + sql/queries.sql on 2026-12-06 IST
+
+=== SQL-A18 payment recorded before the booking existed
+SELECT p.id AS payment_id, p.booking_id, p.paid_at, b.created_at AS booking_created_at, b.created_at - p.paid_at AS gap
+FROM payments p JOIN bookings b ON b.id = p.booking_id WHERE p.paid_at < b.created_at;
+ payment_id | booking_id |       paid_at       | booking_created_at  |   gap    
+------------+------------+---------------------+---------------------+----------
+          9 |          6 | 2026-02-15 08:40:00 | 2026-02-15 08:45:00 | 00:05:00
+(1 row)
+
