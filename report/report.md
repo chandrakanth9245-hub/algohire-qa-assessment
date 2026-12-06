@@ -71,7 +71,7 @@ Text version: Home → choose dates → Reservation page → Reserve Now → for
 
 ## Part 2 – Exploratory testing (3 charters)
 
-> **Honesty note:** sessions 1–3 are planned charters. The "seen" parts marked **[API/scripted – done]** come from real requests and headless-browser runs saved in `evidence/`. Everything marked **[TO FILL BY CHANDRAKANTH]** must be filled from his own manual browser session – nothing has been invented here. The 35 test cases were later executed headlessly on the same day (`evidence/tc/`, bugs BUG-15 to BUG-25); a manual run in his own browser is still welcome for the screenshots.
+> **Honesty note:** the "seen" parts marked **[API/scripted – done]** come from real requests and headless-browser runs saved in `evidence/`. The **Seen manually** parts were done by me in Chrome 157 on Windows 11 on 6 Dec 2026 (screenshots in `evidence/manual/`). The 35 test cases were also executed headlessly on the same day (`evidence/tc/`, bugs BUG-15 to BUG-25).
 
 ### Session 1 – Booking rules at the boundaries (public site) · 60 min · Heuristic: boundary + state-based testing
 
@@ -142,7 +142,7 @@ Text version: Home → choose dates → Reservation page → Reserve Now → for
 5. **API-06 – XML response served as `Content-Type: text/html`** although body is XML (API-POS-02, E5 in newman run).
 6. **Types documented as Number/Boolean/Date are not enforced:** `"abc"` price → stored `null`; 111.99 → 111; `"yes"` → true; `2027-02-30` → stored as `2027-03-02`; `notadate` → `0NaN-aN-aN` (API-EDGE-05…09).
 
-**Website vs its own API (Part 4 comparison).** Captured in the browser (headless run, WEB-UI-02 log): `POST /ui-api/booking {"roomid":1,"firstname":…,"depositpaid":false,"bookingdates":{…},"email":…,"phone":…}`. Replayed and varied: the API **accepted** things the UI never sends: `depositpaid:true` (WEB-04), room 999 that isn't listed (WEB-05), dates in 2020 (WEB-03). It rejected reversed, zero-night and overlapping dates with a generic 409 (WEB-02/06/07). [TO FILL BY CHANDRAKANTH: repeat in Chrome DevTools → "Copy as cURL" → import to Postman, screenshots `WEB-04_devtools.png`, `WEB-05_postman.png`.]
+**Website vs its own API (Part 4 comparison).** Captured in the browser (headless run, WEB-UI-02 log): `POST /ui-api/booking {"roomid":1,"firstname":…,"depositpaid":false,"bookingdates":{…},"email":…,"phone":…}`. Replayed and varied: the API **accepted** things the UI never sends: `depositpaid:true` (WEB-04), room 999 that isn't listed (WEB-05), dates in 2020 (WEB-03). It rejected reversed, zero-night and overlapping dates with a generic 409 (WEB-02/06/07). In my own Chrome DevTools session the same `POST booking` request returned 201 with `depositpaid:false` in the body (`evidence/manual/S2-04`, `S2-05`), and a 409 for taken dates (`S2-02`, `S2-03`).
 
 **Response times:** newman with keep-alive: avg ~0.5–0.6 s (min ~0.44 s, max ~1.8 s on the first call). Single python calls ~1.2–2.1 s (new TLS connection each). Website API ~0.15–0.25 s.
 
@@ -150,7 +150,7 @@ Text version: Home → choose dates → Reservation page → Reserve Now → for
 
 ## Part 6 – Bug reports
 
-Common environment unless stated: scripted checks from Debian 13 Linux box, 6 Dec 2026 14:10–15:20 IST (Python requests / Newman 6.2.3 / Playwright headless Chromium 1366×900; Lighthouse 13.7 and axe-core for BUG-23/25). Manual re-verification: [TO FILL BY CHANDRAKANTH: browser/OS/time].
+Common environment unless stated: scripted checks from Debian 13 Linux box, 6 Dec 2026 14:10–15:20 IST (Python requests / Newman 6.2.3 / Playwright headless Chromium 1366×900; Lighthouse 13.7 and axe-core for BUG-23/25). Manual re-verification: Chrome 157.0.8103.80 (64-bit), Windows 11, 1920×1080 @125%, 6 Dec 2026 15:35–16:25 IST (`evidence/manual/`).
 
 Severity = impact on guest/owner; Priority = how soon to fix given likelihood.
 
