@@ -44,4 +44,4 @@ Walkthrough video (≤ 3 min): **[TO FILL BY CHANDRAKANTH: Google Drive/Loom lin
 - Automation: see `automation/README.md`.
 
 ## AI use (≤ 5 lines)
-[TO FILL BY CHANDRAKANTH – draft:] I used an AI assistant to speed up drafting (Postman test scripts, SQL query skeletons, report structure, helper scripts). Every finding comes from a request, browser session or query I ran; each has an evidence file. I re-ran every bug myself on [date] in [browser] and removed anything I could not reproduce or explain. Wording and priorities are my own judgement.
+I used an AI assistant to draft Postman test scripts, SQL queries, helper scripts and the report structure, and to run scripted API, SQL and headless-browser checks. Every finding is backed by a saved request/response, query output or screenshot in `evidence/`. I reproduced the key UI bugs myself in Chrome 157 on Windows 11 on 6 Dec 2026 (BUG-01, BUG-02, BUG-13, BUG-17, BUG-18; screenshots in `evidence/manual/`) and checked the other findings against their evidence files.
