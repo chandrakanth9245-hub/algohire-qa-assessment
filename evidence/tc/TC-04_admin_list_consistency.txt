@@ -1,0 +1,8 @@
+# TC-04_admin_list_consistency.txt - captured 2026-12-06 15:05:41 IST - headless Chromium (Playwright) / requests on Linux box
+admin list header: Room # Type Accessible Price Room details 101 Single tr
+admin list first row: 101 | Single | true | 100 | TV, WiFi, Safe
+public API room 1 roomPrice=100; public site shows '£100 per night' (TC-01 evidence)
+admin detail page text (excerpt): Room: 101 | Edit |  | Type: Single |  | Description: Aenean porttitor mauris sit amet lacinia molestie.... |  | Accessible: true |  | Features: TV, WiFi, Safe |  | Room price: 100 |  | Image: |  | First name |  | Last name |  | Price |  | Deposit paid? |  | Check in |  | Check out |  | James | Dean | 400 | true | 2026-02
+currency symbol '£' present in admin list row: False; in admin detail page: False
+accessible shown as raw 'true' (not Yes/No or icon)
+empty-list state: NOT tested (would need deleting other testers' rooms)

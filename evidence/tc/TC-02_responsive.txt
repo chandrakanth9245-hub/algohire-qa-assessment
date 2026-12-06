@@ -1,0 +1,6 @@
+# TC-02_responsive.txt - captured 2026-12-06 14:57:29 IST - headless Chromium (Playwright) / requests on Linux box
+375x667: scrollWidth=375 innerWidth=375 horizontalScroll=False hamburger_visible=True visible_nav_links=1 cards_stacked_one_per_row=True card_lefts=[12, 12, 12] form_field_widths=[301, 301, 301, 301, 301]
+375 reservation page: scrollWidth=375 (horizontal scroll=False)
+768x1024: scrollWidth=768 innerWidth=768 horizontalScroll=False hamburger_visible=True visible_nav_links=1 cards_stacked_one_per_row=False card_lefts=[36, 396, 36] form_field_widths=[646, 646, 646, 646, 646]
+1280x800: scrollWidth=1280 innerWidth=1280 horizontalScroll=False hamburger_visible=False visible_nav_links=7 cards_stacked_one_per_row=False card_lefts=[82, 462, 842] form_field_widths=[686, 686, 686, 686, 686]
+RESULT: PASS

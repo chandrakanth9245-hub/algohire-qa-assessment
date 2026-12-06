@@ -1,0 +1,19 @@
+# TC-01_room_cards.txt - captured 2026-12-06 14:57:23 IST - headless Chromium (Playwright) / requests on Linux box
+API rooms (7): [{"roomid": 1, "roomName": "101", "type": "Single", "roomPrice": 100, "features": ["TV", "WiFi", "Safe"]}, {"roomid": 2, "roomName": "102", "type": "Double", "roomPrice": 150, "features": ["TV", "Radio", "Safe"]}, {"roomid": 3, "roomName": "103", "type": "Suite", "roomPrice": 225, "features": ["Radio", "WiFi", "Safe"]}, {"roomid": 4, "roomName": "RESETPROBE26917", "type": "Single", "roomPrice": 10, "features": []}, {"roomid": 71, "roomName": "QA-97a2dd51", "type": "Family", "roomPrice": 120, "features": ["Views", "WiFi"]}, {"roomid": 72, "roomName": "QA-9a0a60f0", "type": "Double", "roomPrice": 120, "features": ["Safe"]}, {"roomid": 73, "roomName": "QA-7a5312a1", "type": "Family", "roomPrice": 120, "features": ["Radio", "Safe", "TV"]}]
+cards found: 3
+cards on home page = 3, rooms in API = 7 -> MISMATCH (home page JS does rooms.slice(0,3), see evidence/web/WEB-JS-source_excerpts.txt)
+room 1 Single: card=yes price£100=yes features['TV', 'WiFi', 'Safe']=yes 'per night'=yes img_loaded=True book_btn=True
+   card text: Single | Aenean porttitor mauris sit amet lacinia molestie. In posuere accumsan aliquet. Maecenas sit amet nisl massa. Interdum et malesuada fames ac ante. |  TV |  WiFi |  Safe | £100 per night | Boo
+room 2 Double: card=yes price£150=yes features['TV', 'Radio', 'Safe']=yes 'per night'=yes img_loaded=True book_btn=True
+   card text: Double | Vestibulum sollicitudin, lectus ac mollis consequat, lorem orci ultrices tellus, eleifend euismod tortor dui egestas erat. Phasellus et ipsum nisl. |  TV |  Radio |  Safe | £150 per night | B
+room 3 Suite: card=yes price£225=yes features['Radio', 'WiFi', 'Safe']=yes 'per night'=yes img_loaded=True book_btn=True
+   card text: Suite | Etiam metus metus, fringilla ac sagittis id, consequat vel neque. Nunc commodo quis nisl nec posuere. Etiam at accumsan ex. |  Radio |  WiFi |  Safe | £225 per night | Book now
+room 4 Single: card=NO price£10=NO features[]=NO(not shown as text) 'per night'=NO img_loaded=None book_btn=None
+   card text: -
+room 71 Family: card=NO price£120=NO features['Views', 'WiFi']=NO(not shown as text) 'per night'=NO img_loaded=None book_btn=None
+   card text: -
+room 72 Double: card=NO price£120=NO features['Safe']=NO(not shown as text) 'per night'=NO img_loaded=None book_btn=None
+   card text: -
+room 73 Family: card=NO price£120=NO features['Radio', 'Safe', 'TV']=NO(not shown as text) 'per night'=NO img_loaded=None book_btn=None
+   card text: -
+RESULT: CHECK

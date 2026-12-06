@@ -1,0 +1,6 @@
+# TC-13_back_to_back.txt - captured 2026-12-06 15:10:18 IST - headless Chromium (Playwright) / requests on Linux box
+A (API setup): 2029-08-06 -> 2029-08-08: 201 {"bookingdates":{"checkin":"2029-08-06","checkout":"2029-08-08"},"bookingid":65,"depositpaid":false,"firstname":"Testy",
+B (UI): check-in 2029-08-08 (A's checkout day) -> 2029-08-10: POST [201] confirmed=True crashed=False body=['{"bookingdates":{"checkin":"2029-08-08","checkout":"2029-08-10"},"bookingid":66,"depositpaid":false,"firstname']
+card text: Booking Confirmed |  | Your booking has been confirmed for the following dates: |  | 2029-08-08 - 2029-08-10 |  | Return home | Similar Rooms You Migh
+report API has A and B as separate ranges: [('2029-08-06', '2029-08-08'), ('2029-08-08', '2029-08-10')]
+RESULT: PASS

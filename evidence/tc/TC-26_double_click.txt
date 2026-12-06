@@ -1,0 +1,6 @@
+# TC-26_double_click.txt - captured 2026-12-06 15:12:23 IST - headless Chromium (Playwright) / requests on Linux box
+run 1: POSTs sent=2 statuses=[409, 201] bookings stored for those dates=1 page crashed=False confirmation shown=True
+run 2: POSTs sent=2 statuses=[409, 201] bookings stored for those dates=1 page crashed=False confirmation shown=True
+run 3: POSTs sent=2 statuses=[409, 201] bookings stored for those dates=1 page crashed=False confirmation shown=True
+expected: exactly one POST/booking and the button disabled after the first click
+RESULT: FAIL

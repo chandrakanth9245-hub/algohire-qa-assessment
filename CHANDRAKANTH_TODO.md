@@ -19,7 +19,7 @@ For each, reproduce, take a screenshot, save to `evidence/` named `BUG-xx_<short
 - [ ] Clean up: delete the test bookings you made (admin → delete).
 
 ## 2. Exploratory sessions (≈2 h total, 3 × 40–45 min is OK if short on time)
-Fill the **[TO FILL BY CHANDRAKANTH]** parts of Part 2 in `report/report.md` with what *you* saw. Keep a timer and short notes. Session 3 (admin) is the one with nothing filled in yet:
+Fill the **[TO FILL BY CHANDRAKANTH]** parts of Part 2 in `report/report.md` with what *you* saw. Keep a timer and short notes. Session 3 (admin) was partly run headlessly (see Part 2 of the report); add what you see in your own browser:
 - [ ] Login /admin (public demo creds from the restful-booker-platform README) → create room "901" fake data → check home page shows it → edit price → check reservation price summary → delete room.
 - [ ] Send a contact message (fake data) → admin Messages: unread count, mark read.
 - [ ] Logout → refresh admin page; anything surprising → screenshot.
@@ -33,7 +33,7 @@ Fill the **[TO FILL BY CHANDRAKANTH]** parts of Part 2 in `report/report.md` wit
 
 ## 4. Fill placeholders (20 min)
 - [ ] `grep -rn "TO FILL" .` – fill every one (README environment, video link, AI note; report environment; Part 2).
-- [ ] In `test-cases/test-cases.xlsx`, Status is already filled for the 10 scripted runs (5 Pass, 5 Fail, dated 06-Dec-2026). Run the 25 rows marked "Not run – manual check pending" in your browser and update only those. Do not change a Pass/Fail unless your re-run disagrees — then correct it and note why in Evidence.
+- [ ] In `test-cases/test-cases.xlsx`, all 35 rows now have a real Status dated 06-Dec-2026 (19 Pass, 16 Fail) from scripted and headless-Chromium runs (evidence in `evidence/tc/`). Spot-check a few Fail rows (e.g. TC-01, TC-26, TC-35) in your own browser; if your re-run disagrees, correct the row and note why in Evidence. Not covered: empty admin room list (TC-04), real touch device.
 - [ ] Regenerate the PDF after editing `report/report.md` (VS Code "Markdown PDF" extension, or print the markdown preview to PDF). Keep `report/report.pdf` in the repo.
 
 ## 5. Video ≤ 3 min (30 min incl. retakes) – Loom or Google Drive, view access ON

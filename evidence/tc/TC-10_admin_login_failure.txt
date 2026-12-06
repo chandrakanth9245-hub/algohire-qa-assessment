@@ -1,0 +1,6 @@
+# TC-10_admin_login_failure.txt - captured 2026-12-06 14:58:30 IST - headless Chromium (Playwright) / requests on Linux box
+login POST: [(401, '/ui-api/auth/login')]
+url after: https://automationintesting.online/admin
+alert texts: ['Invalid credentials']
+visible page text (first 200): Restful Booker Platform Demo | Front Page | Logout | Login | Invalid credentials | Username | Password | Login
+fields still usable: True; form still shown: True

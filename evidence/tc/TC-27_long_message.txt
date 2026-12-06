@@ -1,0 +1,5 @@
+# TC-27_long_message.txt - captured 2026-12-06 15:12:39 IST - headless Chromium (Playwright) / requests on Linux box
+2000 chars: POST [(200, '{"success":true}')] -> accepted; alert=[]
+stored by API: 2000 chars (GET /ui-api/message/46); admin modal shows a run of 2000 'a' characters (page text, not truncated visually if == 2000)
+2001 chars: POST [(400, '["Message must be between 20 and 2000 characters."]')] -> rejected; alert=['Message must be between 20 and 2000 characters.']
+RESULT: PASS

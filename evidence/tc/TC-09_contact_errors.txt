@@ -1,0 +1,5 @@
+# TC-09_contact_errors.txt - captured 2026-12-06 14:58:25 IST - headless Chromium (Playwright) / requests on Linux box
+empty submit -> POSTs [(400, '{"name":"","email":"","phone":"","subject":"","description":""}'), (400, '{"name":"Testy QA","email":"testy.qa@example.com","phone":"01234567890","subject":"TC-09 Testy subject","description":"too short."}')]
+empty submit alert text: ['Message must be between 20 and 2000 characters.\n\nPhone may not be blank\n\nPhone must be between 11 and 21 characters.\n\nSubject must be between 5 and 100 characters.\n\nMessage may not be blank\n\nEmail may not be blank\n\nName may not be blank\n\nSubject may not be blank']
+10-char message alert text: ['Message must be between 20 and 2000 characters.']
+all POSTs: [(400, '["Message must be between 20 and 2000 characters.","Phone may not be blank","Phone must be between 11 and 21 characters.","Subject must be between 5 and 100 characters.","Message may not be blank","Email may not be blank","Name may not be blank","Subject may not be blank"]'), (400, '["Message must be between 20 and 2000 characters."]')]

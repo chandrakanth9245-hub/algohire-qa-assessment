@@ -1,0 +1,9 @@
+# TC-35_logout_does_not_invalidate_token.txt - captured 2026-12-06 15:13:38 IST - headless Chromium (Playwright) / requests on Linux box
+two separate logins return different tokens: True
+UI logout request: ('POST', '/ui-api/auth/logout', {'content-type': 'application/json'}, '')
+UI logout response: not captured in this run (page navigated away); the first run recorded POST /ui-api/auth/logout -> 500, see TC-35_session_cookie.txt
+after UI logout, same token -> GET /ui-api/message/count: 200
+POST /ui-api/auth/validate with that token -> 200 {"valid":true}
+direct POST /ui-api/auth/logout {token} (fresh token) -> 200 {"success":true}
+fresh token after direct logout -> GET /ui-api/message/count: 200
+unrelated other token of mine still works (sessions are independent): 200

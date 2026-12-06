@@ -1,0 +1,386 @@
+{
+ "lighthouseVersion": "13.7.0",
+ "finalUrl": "https://automationintesting.online/",
+ "fetchTime": "2026-12-06T09:44:07.831Z",
+ "configSettings": {
+  "formFactor": "mobile",
+  "throttlingMethod": "simulate",
+  "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
+ },
+ "categories": {
+  "performance": {
+   "score": 0.82
+  },
+  "accessibility": {
+   "score": 0.78
+  }
+ },
+ "audits": {
+  "button-name": {
+   "title": "Buttons do not have an accessible name",
+   "score": 0,
+   "displayValue": null,
+   "items": [
+    {
+     "node": {
+      "type": "node",
+      "lhId": "1-0-BUTTON",
+      "path": "1,HTML,1,BODY,1,DIV,0,DIV,0,NAV,0,DIV,1,BUTTON",
+      "selector": "div > nav.navbar > div.container > button.navbar-toggler",
+      "boundingRect": {
+       "top": 8,
+       "bottom": 48,
+       "left": 344,
+       "right": 400,
+       "width": 56,
+       "height": 40
+      },
+      "snippet": "<button class=\"navbar-toggler\" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#navbarNav\">",
+      "nodeLabel": "div > nav.navbar > div.container > button.navbar-toggler",
+      "explanation": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+     }
+    }
+   ]
+  },
+  "color-contrast": {
+   "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+   "score": 0,
+   "displayValue": null,
+   "items": [
+    {
+     "node": {
+      "type": "node",
+      "lhId": "1-1-A",
+      "path": "1,HTML,1,BODY,1,DIV,0,DIV,5,FOOTER,0,DIV,2,DIV,0,SMALL,3,A",
+      "selector": "div.container > div.text-center > small > a",
+      "boundingRect": {
+       "top": 5265,
+       "bottom": 5308,
+       "left": 19,
+       "right": 355,
+       "width": 336,
+       "height": 43
+      },
+      "snippet": "<a href=\"http://www.mwtestconsultancy.co.uk\">",
+      "nodeLabel": "Mark Winteringham",
+      "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.42 (foreground color: #0d6efd, background color: #212529, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+     }
+    },
+    {
+     "node": {
+      "type": "node",
+      "lhId": "1-3-A",
+      "path": "1,HTML,1,BODY,1,DIV,0,DIV,5,FOOTER,0,DIV,2,DIV,0,SMALL,5,A",
+      "selector": "div.container > div.text-center > small > a",
+      "boundingRect": {
+       "top": 5289,
+       "bottom": 5308,
+       "left": 197,
+       "right": 284,
+       "width": 87,
+       "height": 19
+      },
+      "snippet": "<a href=\"/cookie\">",
+      "nodeLabel": "Cookie-Policy",
+      "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.42 (foreground color: #0d6efd, background color: #212529, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+     }
+    },
+    {
+     "node": {
+      "type": "node",
+      "lhId": "1-4-A",
+      "path": "1,HTML,1,BODY,1,DIV,0,DIV,5,FOOTER,0,DIV,2,DIV,0,SMALL,7,A",
+      "selector": "div.container > div.text-center > small > a",
+      "boundingRect": {
+       "top": 5289,
+       "bottom": 5308,
+       "left": 296,
+       "right": 385,
+       "width": 89,
+       "height": 19
+      },
+      "snippet": "<a href=\"/privacy\">",
+      "nodeLabel": "Privacy-Policy",
+      "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.42 (foreground color: #0d6efd, background color: #212529, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+     }
+    },
+    {
+     "node": {
+      "type": "node",
+      "lhId": "1-5-A",
+      "path": "1,HTML,1,BODY,1,DIV,0,DIV,5,FOOTER,0,DIV,2,DIV,0,SMALL,9,A",
+      "selector": "div.container > div.text-center > small > a",
+      "boundingRect": {
+       "top": 5313,
+       "bottom": 5332,
+       "left": 164,
+       "right": 248,
+       "width": 83,
+       "height": 19
+      },
+      "snippet": "<a href=\"/admin\">",
+      "nodeLabel": "Admin panel",
+      "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.42 (foreground color: #0d6efd, background color: #212529, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+     }
+    }
+   ]
+  },
+  "heading-order": {
+   "title": "Heading elements are not in a sequentially-descending order",
+   "score": 0,
+   "displayValue": null,
+   "items": [
+    {
+     "node": {
+      "type": "node",
+      "lhId": "1-6-H3",
+      "path": "1,HTML,1,BODY,1,DIV,0,DIV,2,DIV,0,SECTION,0,DIV,0,DIV,0,DIV,0,H3",
+      "selector": "div.container > div.card > div.card-body > h3.card-title",
+      "boundingRect": {
+       "top": 770,
+       "bottom": 826,
+       "left": 37,
+       "right": 375,
+       "width": 338,
+       "height": 56
+      },
+      "snippet": "<h3 class=\"card-title text-center mb-4\">",
+      "nodeLabel": "Check Availability & Book Your Stay",
+      "explanation": "Fix any of the following:\n  Heading order invalid"
+     }
+    },
+    {
+     "node": {
+      "type": "node",
+      "lhId": "1-8-H5",
+      "path": "1,HTML,1,BODY,1,DIV,0,DIV,2,DIV,1,SECTION,0,DIV,1,DIV,0,DIV,0,DIV,1,DIV,0,H5",
+      "selector": "div.col-md-6 > div.card > div.card-body > h5.card-title",
+      "boundingRect": {
+       "top": 1564,
+       "bottom": 1588,
+       "left": 29,
+       "right": 383,
+       "width": 354,
+       "height": 24
+      },
+      "snippet": "<h5 class=\"card-title\">",
+      "nodeLabel": "Single",
+      "explanation": "Fix any of the following:\n  Heading order invalid"
+     }
+    },
+    {
+     "node": {
+      "type": "node",
+      "lhId": "1-10-H5",
+      "path": "1,HTML,1,BODY,1,DIV,0,DIV,3,SECTION,0,DIV,1,DIV,1,DIV,0,DIV,0,DIV,1,DIV,1,DIV,0,H5",
+      "selector": "div.card-body > div.d-flex > div > h5",
+      "boundingRect": {
+       "top": 3179,
+       "bottom": 3203,
+       "left": 67,
+       "right": 383,
+       "width": 316,
+       "height": 24
+      },
+      "snippet": "<h5>",
+      "nodeLabel": "Address",
+      "explanation": "Fix any of the following:\n  Heading order invalid"
+     }
+    },
+    {
+     "node": {
+      "type": "node",
+      "lhId": "1-12-H5",
+      "path": "1,HTML,1,BODY,1,DIV,0,DIV,5,FOOTER,0,DIV,0,DIV,0,DIV,0,H5",
+      "selector": "div.container > div.row > div.col-md-4 > h5.mb-3",
+      "boundingRect": {
+       "top": 4597,
+       "bottom": 4621,
+       "left": 12,
+       "right": 400,
+       "width": 388,
+       "height": 24
+      },
+      "snippet": "<h5 class=\"mb-3\">",
+      "nodeLabel": "Shady Meadows B&B",
+      "explanation": "Fix any of the following:\n  Heading order invalid"
+     }
+    }
+   ]
+  },
+  "label": {
+   "title": "Form elements do not have associated labels",
+   "score": 0,
+   "displayValue": null,
+   "items": [
+    {
+     "node": {
+      "type": "node",
+      "lhId": "1-14-INPUT",
+      "path": "1,HTML,1,BODY,1,DIV,0,DIV,2,DIV,0,SECTION,0,DIV,0,DIV,0,DIV,1,FORM,0,DIV,0,DIV,1,DIV,0,DIV,0,INPUT",
+      "selector": "div.col-md-6 > div.react-datepicker-wrapper > div.react-datepicker__input-container > input.form-control",
+      "boundingRect": {
+       "top": 882,
+       "bottom": 920,
+       "left": 37,
+       "right": 375,
+       "width": 338,
+       "height": 38
+      },
+      "snippet": "<input class=\"form-control\" type=\"text\" value=\"06/12/2026\">",
+      "nodeLabel": "div.col-md-6 > div.react-datepicker-wrapper > div.react-datepicker__input-container > input.form-control",
+      "explanation": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+     }
+    },
+    {
+     "node": {
+      "type": "node",
+      "lhId": "1-15-INPUT",
+      "path": "1,HTML,1,BODY,1,DIV,0,DIV,2,DIV,0,SECTION,0,DIV,0,DIV,0,DIV,1,FORM,0,DIV,1,DIV,1,DIV,0,DIV,0,INPUT",
+      "selector": "div.col-md-6 > div.react-datepicker-wrapper > div.react-datepicker__input-container > input.form-control",
+      "boundingRect": {
+       "top": 968,
+       "bottom": 1006,
+       "left": 37,
+       "right": 375,
+       "width": 338,
+       "height": 38
+      },
+      "snippet": "<input class=\"form-control\" type=\"text\" value=\"07/12/2026\">",
+      "nodeLabel": "div.col-md-6 > div.react-datepicker-wrapper > div.react-datepicker__input-container > input.form-control",
+      "explanation": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+     }
+    },
+    {
+     "node": {
+      "type": "node",
+      "lhId": "1-16-TEXTAREA",
+      "path": "1,HTML,1,BODY,1,DIV,0,DIV,4,SECTION,0,DIV,0,DIV,0,DIV,0,DIV,0,DIV,1,FORM,4,DIV,1,TEXTAREA",
+      "selector": "div.card-body > form > div.mb-4 > textarea#description",
+      "boundingRect": {
+       "top": 4256,
+       "bottom": 4390,
+       "left": 37,
+       "right": 375,
+       "width": 338,
+       "height": 134
+      },
+      "snippet": "<textarea data-testid=\"ContactDescription\" class=\"form-control\" id=\"description\" rows=\"5\">",
+      "nodeLabel": "div.card-body > form > div.mb-4 > textarea#description",
+      "explanation": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+     }
+    }
+   ]
+  },
+  "link-name": {
+   "title": "Links do not have a discernible name",
+   "score": 0,
+   "displayValue": null,
+   "items": [
+    {
+     "node": {
+      "type": "node",
+      "lhId": "1-18-A",
+      "path": "1,HTML,1,BODY,1,DIV,0,DIV,5,FOOTER,0,DIV,0,DIV,0,DIV,2,DIV,0,A",
+      "selector": "div.row > div.col-md-4 > div.d-flex > a.btn",
+      "boundingRect": {
+       "top": 4821,
+       "bottom": 4852,
+       "left": 12,
+       "right": 44,
+       "width": 32,
+       "height": 31
+      },
+      "snippet": "<a href=\"#\" class=\"btn btn-sm btn-outline-light rounded-circle\">",
+      "nodeLabel": "div.row > div.col-md-4 > div.d-flex > a.btn",
+      "explanation": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+     }
+    },
+    {
+     "node": {
+      "type": "node",
+      "lhId": "1-19-A",
+      "path": "1,HTML,1,BODY,1,DIV,0,DIV,5,FOOTER,0,DIV,0,DIV,0,DIV,2,DIV,1,A",
+      "selector": "div.row > div.col-md-4 > div.d-flex > a.btn",
+      "boundingRect": {
+       "top": 4821,
+       "bottom": 4852,
+       "left": 52,
+       "right": 84,
+       "width": 32,
+       "height": 31
+      },
+      "snippet": "<a href=\"#\" class=\"btn btn-sm btn-outline-light rounded-circle\">",
+      "nodeLabel": "div.row > div.col-md-4 > div.d-flex > a.btn",
+      "explanation": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+     }
+    },
+    {
+     "node": {
+      "type": "node",
+      "lhId": "1-20-A",
+      "path": "1,HTML,1,BODY,1,DIV,0,DIV,5,FOOTER,0,DIV,0,DIV,0,DIV,2,DIV,2,A",
+      "selector": "div.row > div.col-md-4 > div.d-flex > a.btn",
+      "boundingRect": {
+       "top": 4821,
+       "bottom": 4852,
+       "left": 92,
+       "right": 124,
+       "width": 32,
+       "height": 31
+      },
+      "snippet": "<a href=\"#\" class=\"btn btn-sm btn-outline-light rounded-circle\">",
+      "nodeLabel": "div.row > div.col-md-4 > div.d-flex > a.btn",
+      "explanation": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+     }
+    }
+   ]
+  },
+  "landmark-one-main": {
+   "title": "Document does not have a main landmark.",
+   "score": 0,
+   "displayValue": null,
+   "items": [
+    {
+     "node": {
+      "type": "node",
+      "lhId": "1-17-HTML",
+      "path": "1,HTML",
+      "selector": "html#root",
+      "boundingRect": {
+       "top": 0,
+       "bottom": 5381,
+       "left": 0,
+       "right": 412,
+       "width": 412,
+       "height": 5381
+      },
+      "snippet": "<html lang=\"en\" id=\"root\">",
+      "nodeLabel": "html#root",
+      "explanation": "Fix all of the following:\n  Document does not have a main landmark"
+     }
+    }
+   ]
+  },
+  "largest-contentful-paint": {
+   "displayValue": "4.6\u00a0s",
+   "numericValue": 4606.08
+  },
+  "cumulative-layout-shift": {
+   "displayValue": "0",
+   "numericValue": 0
+  },
+  "first-contentful-paint": {
+   "displayValue": "1.0\u00a0s",
+   "numericValue": 985.05
+  },
+  "total-blocking-time": {
+   "displayValue": "140\u00a0ms",
+   "numericValue": 141.5
+  },
+  "speed-index": {
+   "displayValue": "2.5\u00a0s",
+   "numericValue": 2499.070359359925
+  }
+ }
+}

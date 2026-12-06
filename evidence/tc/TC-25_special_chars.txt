@@ -1,0 +1,10 @@
+# TC-25_special_chars.txt - captured 2026-12-06 15:12:04 IST - headless Chromium (Playwright) / requests on Linux box
+firstname="O'Neil" (len 6, 6 UTF-16 units): accepted: POST [201] confirmed=True crashed=False body=['{"bookingdates":{"checkin":"2029-09-30","checkout":"2029-10-01"},"bookingid":78,"depositpaid":false,"firstname']
+firstname='Anne-Marie' (len 10, 10 UTF-16 units): accepted: POST [201] confirmed=True crashed=False body=['{"bookingdates":{"checkin":"2030-04-02","checkout":"2030-04-03"},"bookingid":79,"depositpaid":false,"firstname']
+firstname='Zoë' (len 3, 3 UTF-16 units): accepted: POST [201] confirmed=True crashed=False body=['{"bookingdates":{"checkin":"2030-11-10","checkout":"2030-11-11"},"bookingid":80,"depositpaid":false,"firstname']
+firstname='🙂' (len 1, 2 UTF-16 units): rejected: POST [400] confirmed=False crashed=False body=['{"errors":["size must be between 3 and 18"]}']
+firstname='<b>Testy</b>' (len 12, 12 UTF-16 units): accepted: POST [201] confirmed=True crashed=False body=['{"bookingdates":{"checkin":"2029-12-22","checkout":"2029-12-23"},"bookingid":82,"depositpaid":false,"firstname']
+admin room-1 bookings page: <b> element rendered from name? False; literal '<b>Testy</b>' shown as text: True
+admin messages page: <b> rendered? False; literal text shown: True
+note: confirmation screen shows dates only (no name), so the guest-side display of names was not applicable
+RESULT: PASS

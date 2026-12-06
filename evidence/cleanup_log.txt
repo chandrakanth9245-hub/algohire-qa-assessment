@@ -19,3 +19,141 @@ DELETE https://restful-booker.herokuapp.com/booking/1202 (basic auth) -> 201 Cre
 DELETE https://restful-booker.herokuapp.com/booking/1319 (basic auth) -> 201 Created
 DELETE https://automationintesting.online/ui-api/booking/115 -> 200 {"success":true}
 DELETE https://automationintesting.online/ui-api/booking/116 -> 200 {"success":true}
+
+# TC cleanup explore 2026-12-06 14:58:47 IST
+DELETE https://automationintesting.online/ui-api/message/56 ('Testy QA', 'TC-05 Testy subject') -> 200
+DELETE https://automationintesting.online/ui-api/message/78 ('Testy QA', 'TC-05 Testy subject') -> 200
+
+# TC explore cleanup 2026-12-06 14:58:56 IST
+DELETE https://automationintesting.online/ui-api/room/95 (my test room '901') -> 200
+
+# TC cleanup explore2-crash 2026-12-06 14:59:57 IST
+DELETE https://automationintesting.online/ui-api/room/103 -> 200
+
+# TC cleanup explore2 2026-12-06 15:00:13 IST
+DELETE https://automationintesting.online/ui-api/room/115 -> 200
+DELETE https://automationintesting.online/ui-api/message/10 ('Testy QA', 'TC-explore Testy subject') -> 200
+
+# TC cleanup batch2 2026-12-06 15:01:34 IST
+DELETE https://automationintesting.online/ui-api/room/116 -> 200
+
+# TC cleanup batch2 2026-12-06 15:02:07 IST
+DELETE https://automationintesting.online/ui-api/room/117 -> 200
+
+# TC cleanup retry-check 2026-12-06 15:02:19 IST
+
+
+# TC cleanup batch2 2026-12-06 15:04:01 IST
+DELETE https://automationintesting.online/ui-api/booking/68 -> 500
+DELETE https://automationintesting.online/ui-api/room/118 -> 200
+DELETE https://automationintesting.online/ui-api/message/29 ('Testy Qaexample', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/48 ('Testy QA', 'TC-18 Testy subject 117') -> 200
+
+# TC cleanup dbg18 2026-12-06 15:04:46 IST
+DELETE https://automationintesting.online/ui-api/message/58 ('Testy QA', 'TC-18 debug subject') -> 200
+
+# TC cleanup dbg18b 2026-12-06 15:05:08 IST
+DELETE https://automationintesting.online/ui-api/message/59 ('Testy QA', 'TC-18 debug2 subject') -> 200
+
+# TC cleanup batch2 2026-12-06 15:06:23 IST
+DELETE https://automationintesting.online/ui-api/booking/31 -> 500
+DELETE https://automationintesting.online/ui-api/room/14 -> 200
+DELETE https://automationintesting.online/ui-api/message/92 ('Testy Qaexample', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/96 ('Testy QA', 'TC-18 Testy subject 783') -> 200
+
+# TC cleanup batch3 2026-12-06 15:09:53 IST
+DELETE https://automationintesting.online/ui-api/booking/38 -> 200
+DELETE https://automationintesting.online/ui-api/booking/39 -> 200
+DELETE https://automationintesting.online/ui-api/booking/40 -> 200
+DELETE https://automationintesting.online/ui-api/booking/43 -> 200
+DELETE https://automationintesting.online/ui-api/booking/44 -> 200
+DELETE https://automationintesting.online/ui-api/booking/46 -> 200
+DELETE https://automationintesting.online/ui-api/booking/48 -> 200
+DELETE https://automationintesting.online/ui-api/booking/50 -> 200
+DELETE https://automationintesting.online/ui-api/booking/52 -> 200
+DELETE https://automationintesting.online/ui-api/booking/54 -> 200
+DELETE https://automationintesting.online/ui-api/booking/55 -> 200
+DELETE https://automationintesting.online/ui-api/booking/57 -> 200
+DELETE https://automationintesting.online/ui-api/booking/59 -> 200
+DELETE https://automationintesting.online/ui-api/booking/60 -> 200
+DELETE https://automationintesting.online/ui-api/booking/62 -> 200
+DELETE https://automationintesting.online/ui-api/message/2 ("O'Neil Qaexample", 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/4 ('Anne-Marie Qaexample', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/6 ('Zoë Qaexample', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/7 ('<b>Testy</b> Qaexample', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/9 ('Testy Qaexample', 'You have a new booking!') -> 200
+
+# TC cleanup batch3 2026-12-06 15:13:07 IST
+DELETE https://automationintesting.online/ui-api/booking/64 -> 200
+DELETE https://automationintesting.online/ui-api/booking/65 -> 200
+DELETE https://automationintesting.online/ui-api/booking/66 -> 200
+DELETE https://automationintesting.online/ui-api/booking/68 -> 200
+DELETE https://automationintesting.online/ui-api/booking/70 -> 200
+DELETE https://automationintesting.online/ui-api/booking/72 -> 200
+DELETE https://automationintesting.online/ui-api/booking/73 -> 200
+DELETE https://automationintesting.online/ui-api/booking/75 -> 200
+DELETE https://automationintesting.online/ui-api/booking/76 -> 200
+DELETE https://automationintesting.online/ui-api/booking/77 -> 200
+DELETE https://automationintesting.online/ui-api/booking/78 -> 200
+DELETE https://automationintesting.online/ui-api/booking/79 -> 200
+DELETE https://automationintesting.online/ui-api/booking/80 -> 200
+DELETE https://automationintesting.online/ui-api/booking/82 -> 200
+DELETE https://automationintesting.online/ui-api/booking/84 -> 200
+DELETE https://automationintesting.online/ui-api/booking/85 -> 200
+DELETE https://automationintesting.online/ui-api/booking/87 -> 200
+DELETE https://automationintesting.online/ui-api/booking/90 -> 200
+DELETE https://automationintesting.online/ui-api/message/13 ('Testy Qaexample', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/14 ('Testy Qaexample', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/15 ('Testy Qaexample', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/17 ('Tes Qaexample', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/21 ('TTTTTTTTTTTTTTTTTT Qaexample', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/23 ('Testy Qaa', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/25 ('Testy QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/28 ('Testy Qaexample', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/29 ('Testy Qaexample', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/30 ('Testy Qaexample', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/31 ("O'Neil Qaexample", 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/32 ('Anne-Marie Qaexample', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/33 ('Zoë Qaexample', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/38 ('<b>Testy</b> Qaexample', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/41 ('Testy Qaexample', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/43 ('Testy Qaexample', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/45 ('Testy Qaexample', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/46 ('Testy QA', 'TC-27 Testy subject 2000') -> 200
+DELETE https://automationintesting.online/ui-api/message/50 ('Testy Qaexample', 'You have a new booking!') -> 200
+
+# TC cleanup after TC-33/34 2026-12-06 15:16:11 IST
+DELETE https://automationintesting.online/ui-api/booking/46 -> 200
+DELETE https://automationintesting.online/ui-api/booking/47 -> 200
+DELETE https://automationintesting.online/ui-api/booking/48 -> 200
+DELETE https://automationintesting.online/ui-api/message/135 ('Testy QA-Perf0', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/136 ('Testy QA-Perf1', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/138 ('Testy QA-Perf2', 'You have a new booking!') -> 200
+
+# TC cleanup after TC-33/34 2026-12-06 15:16:47 IST
+DELETE https://automationintesting.online/ui-api/booking/52 -> 200
+DELETE https://automationintesting.online/ui-api/booking/53 -> 200
+DELETE https://automationintesting.online/ui-api/booking/54 -> 200
+DELETE https://automationintesting.online/ui-api/message/144 ('Testy QA-Perf0', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/145 ('Testy QA-Perf1', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/146 ('Testy QA-Perf2', 'You have a new booking!') -> 200
+
+# TC cleanup after TC-33/34 2026-12-06 15:17:26 IST
+DELETE https://automationintesting.online/ui-api/booking/57 -> 200
+DELETE https://automationintesting.online/ui-api/booking/58 -> 200
+DELETE https://automationintesting.online/ui-api/booking/59 -> 200
+DELETE https://automationintesting.online/ui-api/booking/60 -> 200
+DELETE https://automationintesting.online/ui-api/message/149 ('Testy QA-Keyboard', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/152 ('Testy QA-Perf0', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/153 ('Testy QA-Perf1', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/154 ('Testy QA-Perf2', 'You have a new booking!') -> 200
+
+# TC cleanup after TC-33/34 2026-12-06 15:18:21 IST
+DELETE https://automationintesting.online/ui-api/booking/86 -> 200
+DELETE https://automationintesting.online/ui-api/booking/110 -> 200
+DELETE https://automationintesting.online/ui-api/booking/111 -> 200
+DELETE https://automationintesting.online/ui-api/booking/112 -> 200
+DELETE https://automationintesting.online/ui-api/message/189 ('Testy QA-Keyboard', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/221 ('Testy QA-Perf0', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/222 ('Testy QA-Perf1', 'You have a new booking!') -> 200
+DELETE https://automationintesting.online/ui-api/message/223 ('Testy QA-Perf2', 'You have a new booking!') -> 200

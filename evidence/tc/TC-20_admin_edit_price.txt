@@ -1,0 +1,6 @@
+# TC-20_admin_edit_price.txt - captured 2026-12-06 15:05:54 IST - headless Chromium (Playwright) / requests on Linux box
+PUT /ui-api/room/14 -> 200 req={"accessible":false,"description":"Please enter a description for this room","features":["WiFi","TV"],"image":"https://www.mwtestconsultancy.co.uk/img/room1.jpg","roomName":"901","roomPrice":"135","roomid":14,"type":"Double","featuresObject":{"WiFi":true,"TV":true,"Radio":false,"Refreshments":false, resp={"success":true}
+admin detail after edit: Room: 901 | Edit |  | Type: Double |  | Description: Please enter a description for this room |  | Accessible: false |  | Features: WiFi, TV |  | Room price: 135 |  | Image: |  | First name |  | Last name |  | Price |  | Deposit paid? |  | Check in |  | Check out
+GET /ui-api/room/14: {"accessible": false, "description": "Please enter a description for this room", "features": ["WiFi", "TV"], "image": "https://www.mwtestconsultancy.co.uk/img/room1.jpg", "roomName": "901", "roomPrice": 135, "roomid": 14, "type": "Double"}
+public reservation summary (price, nights, subtotal): ('135', '2', '270') full: Price Summary | £135 x 2 nights | £270 | Cleaning fee | £25 | Service fee | £15 | Total | £310 | Reserve Now | Similar Rooms You Might Like | 
+RESULT: PASS

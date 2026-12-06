@@ -1,0 +1,11 @@
+# TC-30_ui_api_admin_agreement.txt - captured 2026-12-06 15:06:05 IST - headless Chromium (Playwright) / requests on Linux box
+public price summary shown to guest before booking: Price Summary | £135 x 2 nights | £270 | Cleaning fee | £25 | Service fee | £15 | Total | £310 | 
+admin room page 'Price' column for the same booking: 270 (public Total was £310)
+UI POST body: {"roomid":14,"firstname":"Testy","lastname":"Qaexample","depositpaid":false,"bookingdates":{"checkin":"2029-11-08","checkout":"2029-11-10"},"email":"testy.qa@example.com","phone":"01234567890"}
+UI POST response: 201 {"bookingdates":{"checkin":"2029-11-08","checkout":"2029-11-10"},"bookingid":31,"depositpaid":false,"firstname":"Testy","lastname":"Qaexample","roomid":14}
+confirmation screen text: Booking Confirmed |  | Your booking has been confirmed for the following dates: |  | 2029-11-08 - 2029-11-10 |  | Return home | Similar Rooms You Might Like | Single | 2 Guests | £100/night |  | Aenean porttitor mauris sit a
+admin record (GET /ui-api/booking?roomid=14, admin cookie): {"bookingdates": {"checkin": "2029-11-08", "checkout": "2029-11-10"}, "bookingid": 31, "depositpaid": false, "firstname": "Testy", "lastname": "Qaexample", "roomid": 14}
+admin room page booking table text: First name |  | Last name |  | Price |  | Deposit paid? |  | Check in |  | Check out |  | Testy | Qaexample | 270 | false | 2029-11-08 | 2029-11-10 | 	
+public report API for room: [{"end": "2029-11-10", "start": "2029-11-08", "title": "Unavailable"}]
+dates on confirmation == POST == admin record: True / True; depositpaid stored=False
+RESULT: PASS

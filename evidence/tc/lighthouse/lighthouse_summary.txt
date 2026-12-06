@@ -1,0 +1,16 @@
+# TC-33 / TC-34 Lighthouse 13.7.0 summary (headless Chromium via Playwright's chrome, run from the Linux box on 2026-12-06 ~15:14 IST)
+# Command: npx lighthouse <url> [--preset=desktop] --only-categories=performance,accessibility --chrome-flags='--headless=new --no-sandbox'  (mobile = Lighthouse default: Moto G Power emulation, simulated slow 4G + 4x CPU)
+# Reservation URL used: /reservation/1?checkin=2031-05-10&checkout=2031-05-12 (no booking was made by Lighthouse)
+
+/ desktop: Performance 98 | Accessibility 83 | LCP 1.1 s | CLS 0 | FCP 0.3 s | TBT 30 ms
+    failed accessibility audits: color-contrast (Background and foreground colors do not have a sufficient contrast ratio.); heading-order (Heading elements are not in a sequentially-descending order); label (Form elements do not have associated labels); link-name (Links do not have a discernible name); landmark-one-main (Document does not have a main landmark.)
+/ mobile: Performance 82 | Accessibility 78 | LCP 4.6 s | CLS 0 | FCP 1.0 s | TBT 140 ms
+    failed accessibility audits: button-name (Buttons do not have an accessible name); color-contrast (Background and foreground colors do not have a sufficient contrast ratio.); heading-order (Heading elements are not in a sequentially-descending order); label (Form elements do not have associated labels); link-name (Links do not have a discernible name); landmark-one-main (Document does not have a main landmark.)
+/reservation/1 desktop: Performance 99 | Accessibility 89 | LCP 0.7 s | CLS 0 | FCP 0.3 s | TBT 80 ms
+    failed accessibility audits: color-contrast (Background and foreground colors do not have a sufficient contrast ratio.); heading-order (Heading elements are not in a sequentially-descending order); link-name (Links do not have a discernible name); landmark-one-main (Document does not have a main landmark.)
+/reservation/1 mobile: Performance 90 | Accessibility 84 | LCP 2.3 s | CLS 0 | FCP 1.0 s | TBT 350 ms
+    failed accessibility audits: button-name (Buttons do not have an accessible name); color-contrast (Background and foreground colors do not have a sufficient contrast ratio.); heading-order (Heading elements are not in a sequentially-descending order); link-name (Links do not have a discernible name); landmark-one-main (Document does not have a main landmark.)
+/ mobile repeat (run2): LCP 4.7 s | Performance 80
+/ mobile repeat (run3): LCP 4.7 s | Performance 81
+LCP insight (home, mobile): LCP element is the hero <section class=hero>; 'request is discoverable in initial document: false', 'fetchpriority=high applied: false'; images/rbp-logo.jpg is 437 KB (total page 1,135 KiB).
+Thresholds in TC-33/TC-34: Accessibility >= 90; LCP < 2.5 s; CLS < 0.1.

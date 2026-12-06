@@ -1,0 +1,6 @@
+# TC-21_admin_delete_booking.txt - captured 2026-12-06 15:06:09 IST - headless Chromium (Playwright) / requests on Linux box
+delete controls found on admin room page: ['fa fa-trash bookingDelete||']
+dates 2029-11-08->2029-11-10 Unavailable before delete: True
+delete route used: UI; DELETE status 200
+booking still in admin list: False; dates still Unavailable in report API after delete: False
+RESULT: PASS

@@ -1,0 +1,7 @@
+# TC-34_playwright_lcp_cls_booking_timing.txt - captured 2026-12-06 15:18:19 IST - headless Chromium (Playwright) / requests on Linux box
+[Playwright, unthrottled, desktop 1280px] home: LCP=676 ms, CLS=0.0000
+[Playwright, unthrottled, desktop 1280px] reservation: LCP=352 ms, CLS=0.0000
+[Playwright, unthrottled, mobile 375px] home: LCP=604 ms, CLS=0.0000
+[Playwright, unthrottled, mobile 375px] reservation: LCP=368 ms, CLS=0.0000
+Booking POST /ui-api/booking duration measured in the browser (Resource Timing API, TC-33 keyboard booking, ms): [122]
+Booking POST timings from the box via requests (status, ms incl. TLS): [(201, 206), (201, 230), (201, 136)]

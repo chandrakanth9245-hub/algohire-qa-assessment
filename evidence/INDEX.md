@@ -22,6 +22,18 @@ Prefixes: `API-` Restful-booker · `WEB-` website `/ui-api` · `WEB-UI-` headles
 | BUG-12 | `web/WEB-04_depositpaid_true.txt`<br>`web/WEB-14_admin_bookings_room1.txt`<br>`web/WEB-UI-02_short_names_ui_run.txt` |
 | BUG-13 | `web/WEB-UI-02_short_names_errors.png`<br>`web/WEB-UI-02_short_names_ui_run.txt`<br>`web/WEB-08_short_names.txt`<br>`web/WEB-06_overlap_same_dates.txt` |
 | BUG-14 | `web/WEB-UI-06_single_room_shows_max_2_guests.png`<br>`web/WEB-JS-source_excerpts.txt` |
+| BUG-15 (TC-03) | `tc/TC-03_loading_states.txt`<br>`tc/TC-03_no_dates_spinner_forever.png`<br>`tc/TC-03_reservation_no_dates_slow3g_early.png`<br>`tc/TC-03_reservation_no_dates_slow3g_after_33s.png`<br>`tc/TC-03_slow_during.png`<br>`tc/TC-03_slow_after.png`<br>`tc/TC-03_report_api_500.png` |
+| BUG-16 (TC-01, TC-19, TC-31) | `tc/TC-01_room_cards.txt`<br>`tc/TC-01_home_room_cards.png`<br>`tc/TC-19_admin_create_room.txt`<br>`tc/TC-19_admin_list_after_create.png`<br>`tc/TC-19_public_home_after_create.png`<br>`tc/TC-19_public_reservation_page_new_room.png`<br>`tc/TC-31_admin_to_public.txt`<br>`tc/TC-31_public_home_after_admin_change.png` |
+| BUG-17 (TC-04) | `tc/TC-04_admin_list_consistency.txt`<br>`tc/TC-04_admin_rooms_list.png`<br>`tc/TC-04_admin_room_detail.png` |
+| BUG-18 (TC-12, TC-30) | `tc/TC-12_price_summary.txt`<br>`tc/TC-12_price_summary_3_nights.png`<br>`tc/TC-30_ui_api_admin_agreement.txt`<br>`tc/TC-30_admin_room_page_booking.png` |
+| BUG-19 (TC-24) | `tc/TC-24_phone_boundaries.txt` |
+| BUG-20 (TC-26) | `tc/TC-26_double_click.txt`<br>`tc/TC-26_after_double_click.png` |
+| BUG-21 (TC-35) | `tc/TC-35_session_cookie.txt`<br>`tc/TC-35_logout_does_not_invalidate_token.txt` |
+| BUG-22 (TC-35) | `tc/TC-35_session_cookie.txt` |
+| BUG-23 (TC-33) | `tc/TC-33_keyboard_and_axe.txt`<br>`tc/TC-33_reservation_form_no_labels.png`<br>`tc/lighthouse/lighthouse_summary.txt`<br>`tc/lighthouse/home_desktop_slim.json`<br>`tc/lighthouse/home_mobile_slim.json`<br>`tc/lighthouse/reservation_desktop_slim.json`<br>`tc/lighthouse/reservation_mobile_slim.json` |
+| BUG-24 (TC-33) | `tc/TC-33_keyboard_and_axe.txt`<br>`tc/TC-33_keyboard_form_filled.png`<br>`tc/TC-33_keyboard_confirmation.png`<br>`tc/TC-33_calendar_keyboard_enter_space.png` |
+| BUG-25 (TC-34) | `tc/lighthouse/lighthouse_summary.txt`<br>`tc/lighthouse/home_mobile_slim.json`<br>`tc/TC-34_playwright_lcp_cls_booking_timing.txt` |
+| TC passes (no bug) | `tc/TC-02_responsive.txt`<br>`tc/TC-02_home_375.png`<br>`tc/TC-02_home_768.png`<br>`tc/TC-02_home_1280.png`<br>`tc/TC-02_reservation_375.png`<br>`tc/TC-05_contact_success.txt`<br>`tc/TC-05_contact_success.png`<br>`tc/TC-08_error_recovery.txt`<br>`tc/TC-09_contact_errors.txt`<br>`tc/TC-10_admin_login_failure.txt`<br>`tc/TC-13_back_to_back.txt`<br>`tc/TC-18_message_to_admin.txt`<br>`tc/TC-20_admin_edit_price.txt`<br>`tc/TC-21_admin_delete_booking.txt`<br>`tc/TC-23_name_boundaries.txt`<br>`tc/TC-25_special_chars.txt`<br>`tc/TC-27_long_message.txt`<br>`tc/TC-28_interrupted_flow.txt`<br>(screenshots with the same TC-xx prefix are in the same folder) |
 | DATA-01 | `sql/SQL-A14.txt`<br>`sql/SQL-A15.txt`<br>`sql/SQL-A20.txt`<br>`sql/SQL-A16.txt` |
 | DATA-02 | `sql/SQL-A19.txt`<br>`sql/SQL-C01.txt` |
 | DOC-01 (ping/delete 201) | `api/API-DOC-01_ping.txt`<br>`api/API-DOC-02_delete_status.txt` |
@@ -35,3 +47,4 @@ Prefixes: `API-` Restful-booker · `WEB-` website `/ui-api` · `WEB-UI-` headles
 
 `cleanup_log.txt` – deletes of every test booking I created (to keep the shared environments tidy).
 `../tools/capture.py` – small helper used to send each request and save request+response.
+`tc/` – evidence of the 35 test-case runs (headless Chromium, 06-Dec-2026); `tc/lighthouse/` – Lighthouse 13.7 summaries. Every TC log starts with the capture time (IST) and ends with a RESULT line where applicable. Scripts: `../tools/tc_batch1-4.py`, `../tools/run_lighthouse.sh`, `../tools/apply_tc_status.py`.

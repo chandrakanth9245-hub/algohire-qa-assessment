@@ -1,0 +1,9 @@
+# TC-19_admin_create_room.txt - captured 2026-12-06 15:05:48 IST - headless Chromium (Playwright) / requests on Linux box
+POST /ui-api/room -> 200 body={"success":true} (no room id returned)
+request body: {"roomName":"901","type":"Twin","accessible":false,"description":"Please enter a description for this room","image":"https://www.mwtestconsultancy.co.uk/img/room1.jpg","roomPrice":"120","features":["WiFi"]}
+new room id (found via GET /ui-api/room): 14
+GET /ui-api/room/14: {"accessible": false, "description": "Please enter a description for this room", "features": ["WiFi"], "image": "https://www.mwtestconsultancy.co.uk/img/room1.jpg", "roomName": "901", "roomPrice": 120, "roomid": 14, "type": "Twin"}
+admin list row: 901 | Twin | false | 120 | WiFi
+public home page cards (3): ['Single | Aenean porttitor mauris sit amet lacinia molestie. ', 'Double | Vestibulum sollicitudin, lectus ac mollis consequat', 'Suite | Etiam metus metus, fringilla ac sagittis id, consequ']
+new Twin £120 room on public HOME page: False
+direct URL /reservation/14: shows 'Twin'/'£120'? True / True; title text: 

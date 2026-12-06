@@ -1,0 +1,5 @@
+# TC-03_loading_states.txt - captured 2026-12-06 14:58:20 IST - headless Chromium (Playwright) / requests on Linux box
+[slow report API (4 s delay)] spinner while loading: False; after load price summary present: True
+[report API fails (500)] page crashed: False; booking card missing/blank: False; pageerrors: []
+[literal step: open /reservation/1 (no dates) on throttled Slow-3G-like link] spinner at 3 s: True; spinner still showing after 33 s: True; 'Reserve Now' present: False; 'Price Summary' present: False
+RESULT: FAIL

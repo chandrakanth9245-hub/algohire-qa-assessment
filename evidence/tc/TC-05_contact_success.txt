@@ -1,0 +1,4 @@
+# TC-05_contact_success.txt - captured 2026-12-06 14:58:27 IST - headless Chromium (Playwright) / requests on Linux box
+final POST: 200 body={"success":true}
+success text: Thanks for getting in touch Testy QA! |  | We'll get back to you about |  | TC-05 Testy subject |  | as soon as possible. |  | Shady Meadows B&B |  | Welcome to Shady Meadows, a delightful Bed & Breakfast nestled in the 
+contact form fields still present: False

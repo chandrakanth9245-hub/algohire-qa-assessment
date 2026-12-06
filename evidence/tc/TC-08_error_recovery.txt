@@ -1,0 +1,6 @@
+# TC-08_error_recovery.txt - captured 2026-12-06 15:10:12 IST - headless Chromium (Playwright) / requests on Linux box
+email field type attr: 'text'; browser validationMessage: ''
+submit with email 'testy.qa@': POSTs sent=1; responses=[(400, '{"errors":["must be a well-formed email address"]}')]; alert text=['must be a well-formed email address']
+other fields kept their values after the error: {'firstname': 'Testy', 'lastname': 'Qaexample', 'email': 'testy.qa@', 'phone': '01234567890'}
+after fixing email and submitting again: POST statuses=[400, 201]; Booking Confirmed shown: True
+RESULT: PASS

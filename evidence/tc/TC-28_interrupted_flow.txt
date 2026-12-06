@@ -1,0 +1,7 @@
+# TC-28_interrupted_flow.txt - captured 2026-12-06 15:12:53 IST - headless Chromium (Playwright) / requests on Linux box
+history: home -> reservation; filled 2 fields; Back -> https://automationintesting.online/; Forward -> page intact (card+Reserve Now, no crash): True; form input still open after Forward: False
+Refresh mid-flow -> page intact: True
+then completed booking once: POSTs=[201]; Booking Confirmed: True
+refresh on confirmation page -> shows fresh booking card (no re-submission): True; POST count after refresh still 1
+bookings stored for 2031-01-02 (admin API): 1
+RESULT: PASS

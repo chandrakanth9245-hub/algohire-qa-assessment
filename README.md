@@ -8,7 +8,7 @@ Walkthrough video (≤ 3 min): **[TO FILL BY CHANDRAKANTH: Google Drive/Loom lin
 |---|---|---|
 | 1 | This README (index, scope, environment, video, AI note) | `README.md` |
 | 2 | Report – Parts 1, 2, 4 (written findings), 6 (bug reports), 7 (strategy) | `report/report.pdf` (source `report/report.md`) |
-| 3 | 35 test cases (8 marked "automate first"; Status filled for 10 scripted runs on 06-Dec-2026, 25 still pending manual) | `test-cases/test-cases.xlsx` (+ `.csv`) |
+| 3 | 35 test cases (8 marked "automate first"; all 35 executed on 06-Dec-2026 – 19 Pass, 16 Fail, 0 Not run) | `test-cases/test-cases.xlsx` (+ `.csv`) |
 | 4 | Postman collection (32 requests, 9-step chained flow) + environment (secrets blank) | `api/collection.json`, `api/environment.json` |
 | 5 | SQL: required queries, 23-check data audit, constraints proof, 5.3 API repro, 5.4 bug report | `sql/queries.sql` (data: `sql/schema.sql`) |
 | 6 | Evidence – requests/responses, screenshots, query outputs, run reports | `evidence/` (see `evidence/INDEX.md`) |
@@ -25,7 +25,7 @@ Walkthrough video (≤ 3 min): **[TO FILL BY CHANDRAKANTH: Google Drive/Loom lin
 | Website | https://automationintesting.online (hosted, footer "restful-booker-platform v2.2"); not run locally |
 | API | https://restful-booker.herokuapp.com |
 | SQL | PostgreSQL 17.12 (local) – same script as dbfiddle |
-| Scripted runs | Debian 13 Linux · Python 3.13, requests 2.34 · Newman 6.2.3 · Playwright 1.65 headless Chromium 1366×900 · 6 Dec 2026, 14:10–14:30 IST |
+| Scripted runs | Debian 13 Linux · Python 3.13, requests 2.34 · Newman 6.2.3 · Playwright 1.65 headless Chromium 1366×900 · 6 Dec 2026, 14:10–14:30 IST · test-case runs incl. Lighthouse 13.7 and axe-core 14:55–15:20 IST (`evidence/tc/`) |
 | Manual browser testing | [TO FILL BY CHANDRAKANTH: e.g. Chrome 1xx on Windows 11, laptop 1920×1080, dates/times] |
 
 ## Top findings (details in report, evidence in `evidence/`)
@@ -34,6 +34,9 @@ Walkthrough video (≤ 3 min): **[TO FILL BY CHANDRAKANTH: Google Drive/Loom lin
 3. **BUG-04 / BUG-06** Restful-booker stores checkout-before-checkin, zero-night stays, and silently turns `2027-02-30` into `2027-03-02`.
 4. **DATA-01** Guests charged more than the booking total (double capture on booking 2, over-capture on booking 8).
 5. **BUG-09** `checkin` filter is exclusive although docs say `>=`.
+6. **BUG-21 / BUG-22** Admin logout does not invalidate the token (old token still returns 200; logout call returns 500) and the token cookie is not HttpOnly/Secure.
+7. **BUG-16** Home page shows only the first 3 rooms (`rooms.slice(0,3)`) – rooms added in admin never appear; **BUG-18** guest total (£310) differs from admin Price (270).
+8. **BUG-15 / 19 / 20 / 23 / 24 / 25** endless spinner without dates, phone accepts letters, double-click sends two bookings, accessibility score 78–89, keyboard/focus gaps, home LCP 4.6 s on mobile (Lighthouse).
 
 ## How to re-run
 - Chained API flow: `newman run api/collection.json -e api/environment.json --env-var username=<u> --env-var password=<p> --folder "01 Chained flow (token -> create -> read -> put -> patch -> search -> delete -> 404)"`

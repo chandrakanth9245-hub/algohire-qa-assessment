@@ -1,0 +1,83 @@
+# TC-33_keyboard_and_axe.txt - captured 2026-12-06 15:18:18 IST - headless Chromium (Playwright) / requests on Linux box
+URL (keyboard-only; mouse never used after page load): https://automationintesting.online/reservation/1?checkin=2030-12-07&checkout=2030-12-09
+--- Phase 1: Tab order before pressing Reserve Now ---
+Tab 01: {'tag': 'a', 'id': '', 'name': None, 'type': None, 'text': 'Shady Meadows B&B', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': False, 'href': '/'}
+Tab 02: {'tag': 'a', 'id': '', 'name': None, 'type': None, 'text': 'Rooms', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'none 0px', 'shadow': 'rgba(13, 110, 253, 0.25) 0px 0px 0px 4px', 'in_calendar': False, 'href': '/#rooms'}
+Tab 03: {'tag': 'a', 'id': '', 'name': None, 'type': None, 'text': 'Booking', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'none 0px', 'shadow': 'rgba(13, 110, 253, 0.25) 0px 0px 0px 4px', 'in_calendar': False, 'href': '/#booking'}
+Tab 04: {'tag': 'a', 'id': '', 'name': None, 'type': None, 'text': 'Amenities', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'none 0px', 'shadow': 'rgba(13, 110, 253, 0.25) 0px 0px 0px 4px', 'in_calendar': False, 'href': '/#amenities'}
+Tab 05: {'tag': 'a', 'id': '', 'name': None, 'type': None, 'text': 'Location', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'none 0px', 'shadow': 'rgba(13, 110, 253, 0.25) 0px 0px 0px 4px', 'in_calendar': False, 'href': '/#location'}
+Tab 06: {'tag': 'a', 'id': '', 'name': None, 'type': None, 'text': 'Contact', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'none 0px', 'shadow': 'rgba(13, 110, 253, 0.25) 0px 0px 0px 4px', 'in_calendar': False, 'href': '/#contact'}
+Tab 07: {'tag': 'a', 'id': '', 'name': None, 'type': None, 'text': 'Admin', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'none 0px', 'shadow': 'rgba(13, 110, 253, 0.25) 0px 0px 0px 4px', 'in_calendar': False, 'href': '/admin'}
+Tab 08: {'tag': 'a', 'id': '', 'name': None, 'type': None, 'text': 'Home', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': False, 'href': '/'}
+Tab 09: {'tag': 'a', 'id': '', 'name': None, 'type': None, 'text': 'Rooms', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': False, 'href': '#'}
+Tab 10: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': 'Today', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 11: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': 'Back', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 12: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': 'Next', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 13: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '29', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 14: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '30', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 15: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '01', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 16: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '02', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 17: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '03', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 18: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '04', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 19: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '05', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 20: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '06', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 21: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '07', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 22: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '08', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 23: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '09', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 24: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '10', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 25: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '11', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 26: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '12', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 27: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '13', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 28: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '14', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 29: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '15', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 30: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '16', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 31: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '17', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 32: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '18', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 33: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '19', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 34: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '20', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 35: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '21', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 36: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '22', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 37: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '23', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 38: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '24', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 39: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '25', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 40: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '26', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 41: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '27', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 42: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '28', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 43: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '29', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 44: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '30', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 45: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '31', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 46: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '01', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 47: {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': '02', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'auto 1px', 'shadow': 'none', 'in_calendar': True, 'href': None}
+Tab 48: {'tag': 'button', 'id': 'doReservation', 'name': None, 'type': 'button', 'text': 'Reserve Now', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'none 0px', 'shadow': 'rgba(49, 132, 253, 0.5) 0px 0px 0px 4px', 'in_calendar': False, 'href': None}
+Reserve Now button reached by Tab: True; any calendar element reached by Tab: True
+--- Phase 2: form after Enter on Reserve Now ---
+form visible: True
+focus right after Enter on Reserve Now: None
+Shift+Tab 1 -> {'tag': 'input', 'id': '', 'name': 'lastname', 'type': 'text', 'text': 'Lastname', 'label': None, 'placeholder': 'Lastname', 'visible_focus': True, 'outline': 'none 0px', 'shadow': 'rgba(13, 110, 253, 0.25) 0px 0px 0px 4px', 'in_calendar': False, 'href': None}
+Shift+Tab 2 -> {'tag': 'input', 'id': '', 'name': 'firstname', 'type': 'text', 'text': 'Firstname', 'label': None, 'placeholder': 'Firstname', 'visible_focus': True, 'outline': 'none 0px', 'shadow': 'rgba(13, 110, 253, 0.25) 0px 0px 0px 4px', 'in_calendar': False, 'href': None}
+field 1: focused {'tag': 'input', 'id': '', 'name': 'firstname', 'type': 'text', 'text': 'Firstname', 'label': None, 'placeholder': 'Firstname', 'visible_focus': True, 'outline': 'none 0px', 'shadow': 'rgba(13, 110, 253, 0.25) 0px 0px 0px 4px', 'in_calendar': False, 'href': None}
+field 2: focused {'tag': 'input', 'id': '', 'name': 'lastname', 'type': 'text', 'text': 'Lastname', 'label': None, 'placeholder': 'Lastname', 'visible_focus': True, 'outline': 'none 0px', 'shadow': 'rgba(13, 110, 253, 0.25) 0px 0px 0px 4px', 'in_calendar': False, 'href': None}
+field 3: focused {'tag': 'input', 'id': '', 'name': 'email', 'type': 'text', 'text': 'Email', 'label': None, 'placeholder': 'Email', 'visible_focus': True, 'outline': 'none 0px', 'shadow': 'rgba(13, 110, 253, 0.25) 0px 0px 0px 4px', 'in_calendar': False, 'href': None}
+field 4: focused {'tag': 'input', 'id': '', 'name': 'phone', 'type': 'text', 'text': 'Phone', 'label': None, 'placeholder': 'Phone', 'visible_focus': True, 'outline': 'none 0px', 'shadow': 'rgba(13, 110, 253, 0.25) 0px 0px 0px 4px', 'in_calendar': False, 'href': None}
+after last field Tab -> {'tag': 'button', 'id': '', 'name': None, 'type': 'button', 'text': 'Reserve Now', 'label': None, 'placeholder': None, 'visible_focus': True, 'outline': 'none 0px', 'shadow': 'rgba(49, 132, 253, 0.5) 0px 0px 0px 4px', 'in_calendar': False, 'href': None}
+browser-measured duration of POST /ui-api/booking (Resource Timing, ms): [122]
+inputs reachable+typable by keyboard: [True, True, True, True]; submit via Enter -> booking POSTs: [{'status': 201, 'ms': None, 'body': '{"bookingdates":{"checkin":"2030-12-07","checkout":"2030-12-09"},"bookingid":86,"depositpaid":false,"firstname":"Testy","lastname":"QA-Keyboard","roomid":1}'}]; 'Booking Confirmed' shown: True
+calendar tab stops before the Reserve Now button: 38 (tab stops in total: 48)
+elements focused before form: 48; without a detectable focus indicator (outline/box-shadow): 0
+--- Date picker by keyboard: 35 day buttons; Enter on one + Space on another; page text/selection changed: False ; url now: /reservation/1?checkin=2030-12-07&checkout=2030-12-09
+--- Phase 3: axe-core (WCAG 2 A/AA + best-practice tags) ---
+[home] https://automationintesting.online/: 6 violated rules, 37 passed rules
+   - color-contrast (serious): Elements must meet minimum color contrast ratio thresholds | nodes=4 e.g. ['small > a:nth-child(1)', 'a[href$="cookie"]']
+   - heading-order (moderate): Heading levels should only increase by one | nodes=4 e.g. ['.booking-card > .p-4.card-body > h3', '.col-lg-4.col-md-6:nth-child(1) > .room-card.h-100.shadow-sm > .card-body > .card-title']
+   - label (critical): Form elements must have labels | nodes=3 e.g. ['input[value="06/12/2026"]', 'input[value="07/12/2026"]']
+   - landmark-one-main (moderate): Document should have one main landmark | nodes=1 e.g. ['#root']
+   - link-name (serious): Links must have discernible text | nodes=3 e.g. ['.btn-sm.btn-outline-light.rounded-circle:nth-child(1)', '.btn-sm.btn-outline-light.rounded-circle:nth-child(2)']
+   - region (moderate): All page content should be contained by landmarks | nodes=14 e.g. ['.hero', '.booking-card > .p-4.card-body > h3']
+[reservation] https://automationintesting.online/reservation/1?checkin=2030-12-07&checkout=2030-12-09: 5 violated rules, 35 passed rules
+   - color-contrast (serious): Elements must meet minimum color contrast ratio thresholds | nodes=10 e.g. ['.text-decoration-none[href="/"]', '.breadcrumb-item:nth-child(2) > .text-decoration-none[href="#"]']
+   - heading-order (moderate): Heading levels should only increase by one | nodes=1 e.g. ['.col-md-4:nth-child(1) > h5']
+   - landmark-one-main (moderate): Document should have one main landmark | nodes=1 e.g. ['#root']
+   - link-name (serious): Links must have discernible text | nodes=3 e.g. ['.btn-sm.btn-outline-light.rounded-circle:nth-child(1)', '.btn-sm.btn-outline-light.rounded-circle:nth-child(2)']
+   - region (moderate): All page content should be contained by landmarks | nodes=7 e.g. ['.col-lg-8', '.shadow > .card-body > .card-title']
+home page inputs with no <label>/aria-label (placeholder only): ['INPUT', 'INPUT', 'description']
+reservation form inputs with no <label>/aria-label (placeholder only): []

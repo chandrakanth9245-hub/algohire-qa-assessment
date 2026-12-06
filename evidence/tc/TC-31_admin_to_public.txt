@@ -1,0 +1,7 @@
+# TC-31_admin_to_public.txt - captured 2026-12-06 15:05:56 IST - headless Chromium (Playwright) / requests on Linux box
+edited in admin: type Twin->Double, price 120->135, +TV (PUT 200)
+GET /ui-api/room/14 shows: type=Double price=135 features=['WiFi', 'TV']
+public reservation page summary shows £135: ('135', '2', '270')
+public HOME page cards after reload: ['Single | Aenean porttitor mauris sit ame £100', 'Double | Vestibulum sollicitudin, lectus £150', 'Suite | Etiam metus metus, fringilla ac  £225']
+edited room visible on home page: False
+RESULT: FAIL

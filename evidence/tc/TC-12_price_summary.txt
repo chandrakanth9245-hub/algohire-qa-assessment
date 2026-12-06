@@ -1,0 +1,8 @@
+# TC-12_price_summary.txt - captured 2026-12-06 15:06:13 IST - headless Chromium (Playwright) / requests on Linux box
+room 1 1 night(s): 'Price Summary | £100 x 1 nights | £100 | Cleaning fee | £25 | Service fee | £15 | Total | £140 | ' -> subtotal expected £100, total expected £140: OK
+room 1 3 night(s): 'Price Summary | £100 x 3 nights | £300 | Cleaning fee | £25 | Service fee | £15 | Total | £340 | ' -> subtotal expected £300, total expected £340: OK
+room 2 1 night(s): 'Price Summary | £150 x 1 nights | £150 | Cleaning fee | £25 | Service fee | £15 | Total | £190 | ' -> subtotal expected £150, total expected £190: OK
+room 2 3 night(s): 'Price Summary | £150 x 3 nights | £450 | Cleaning fee | £25 | Service fee | £15 | Total | £490 | ' -> subtotal expected £450, total expected £490: OK
+stored booking record fields (admin API): ['bookingdates', 'bookingid', 'depositpaid', 'firstname', 'lastname', 'roomid'] -> no price field in the booking record
+guest-facing Total for the TC-30 booking (room 14, 2 nights x £135): £310; admin room page 'Price' for that same booking: 270 -> MISMATCH (cleaning £25 + service £15 missing in admin)
+RESULT: FAIL (summary arithmetic OK; total shown to guest != price stored/shown in admin)

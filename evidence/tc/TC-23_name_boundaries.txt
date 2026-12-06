@@ -1,0 +1,10 @@
+# TC-23_name_boundaries.txt - captured 2026-12-06 15:10:55 IST - headless Chromium (Playwright) / requests on Linux box
+first=2 chars, last=9 chars -> expected reject; got rejected: POST [400] confirmed=False crashed=False body=['{"errors":["size must be between 3 and 18"]}']
+first=3 chars, last=9 chars -> expected accept; got accepted: POST [201] confirmed=True crashed=False body=['{"bookingdates":{"checkin":"2030-03-19","checkout":"2030-03-20"},"bookingid":68,"depositpaid":false,"firstname']
+first=18 chars, last=9 chars -> expected accept; got accepted: POST [201] confirmed=True crashed=False body=['{"bookingdates":{"checkin":"2029-08-11","checkout":"2029-08-12"},"bookingid":70,"depositpaid":false,"firstname']
+first=19 chars, last=9 chars -> expected reject; got rejected: POST [400] confirmed=False crashed=False body=['{"errors":["size must be between 3 and 18"]}']
+first=5 chars, last=2 chars -> expected reject; got rejected: POST [400] confirmed=False crashed=False body=['{"errors":["size must be between 3 and 30"]}']
+first=5 chars, last=3 chars -> expected accept; got accepted: POST [201] confirmed=True crashed=False body=['{"bookingdates":{"checkin":"2030-09-28","checkout":"2030-09-29"},"bookingid":72,"depositpaid":false,"firstname']
+first=5 chars, last=30 chars -> expected accept; got accepted: POST [201] confirmed=True crashed=False body=['{"bookingdates":{"checkin":"2031-01-14","checkout":"2031-01-15"},"bookingid":73,"depositpaid":false,"firstname']
+first=5 chars, last=31 chars -> expected reject; got rejected: POST [400] confirmed=False crashed=False body=['{"errors":["size must be between 3 and 30"]}']
+RESULT: PASS

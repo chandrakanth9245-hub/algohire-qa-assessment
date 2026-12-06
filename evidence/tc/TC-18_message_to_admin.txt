@@ -1,0 +1,9 @@
+# TC-18_message_to_admin.txt - captured 2026-12-06 15:06:22 IST - headless Chromium (Playwright) / requests on Linux box
+before send: list unread=63, count API=63
+after send: my message id=96 read=False; list unread=64, count API=64
+admin inbox row DOM id='message62' (my real message id is 96: the UI uses the list index as element id), class='row detail read-false' (read-false = unread), first cell font-weight=700, nav label: 'Messages 64'
+after opening my message in admin: read=True; list unread=63, count API=63
+requests the UI sent when I opened it: [('GET', '/ui-api/message/count'), ('GET', '/ui-api/message/96'), ('GET', '/ui-api/message/count')]
+opened message text shows subject+body: True
+note: other testers use this shared admin concurrently, so the global counter can move for reasons other than my message; the per-message read flag is the reliable signal
+RESULT: PASS

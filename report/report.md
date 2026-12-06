@@ -10,6 +10,7 @@
 | API | https://restful-booker.herokuapp.com (docs: /apidoc/index.html) |
 | Data | PostgreSQL 17.12 run locally (same SQL as dbfiddle; "now" = 2026-03-01) |
 | Scripted checks | Debian 13 Linux, Python 3.13 + requests 2.34, Newman 6.2.3, Playwright 1.65 headless Chromium (1366×900) – 6 Dec 2026, 14:10–14:30 IST |
+| Test-case runs (TC-xx) | Same box, headless Chromium (Playwright 1.65), Lighthouse 13.7, axe-core 4 – 6 Dec 2026, ~14:55–15:20 IST; evidence in `evidence/tc/` |
 | Manual browser sessions | [TO FILL BY CHANDRAKANTH: browser + version, OS, device, screen size, date/time of each session] |
 
 Evidence IDs: `API-*` (Restful-booker requests), `WEB-*` (website API / browser), `SQL-*` (query outputs). Map: `evidence/INDEX.md`.
@@ -70,7 +71,7 @@ Text version: Home → choose dates → Reservation page → Reserve Now → for
 
 ## Part 2 – Exploratory testing (3 charters)
 
-> **Honesty note:** sessions 1–3 are planned charters. The "seen" parts marked **[API/scripted – done]** come from real requests and headless-browser runs saved in `evidence/`. Everything marked **[TO FILL BY CHANDRAKANTH]** must be filled from his own manual browser session – nothing has been invented here.
+> **Honesty note:** sessions 1–3 are planned charters. The "seen" parts marked **[API/scripted – done]** come from real requests and headless-browser runs saved in `evidence/`. Everything marked **[TO FILL BY CHANDRAKANTH]** must be filled from his own manual browser session – nothing has been invented here. The 35 test cases were later executed headlessly on the same day (`evidence/tc/`, bugs BUG-15 to BUG-25); a manual run in his own browser is still welcome for the screenshots.
 
 ### Session 1 – Booking rules at the boundaries (public site) · 60 min · Heuristic: boundary + state-based testing
 
@@ -80,11 +81,13 @@ Text version: Home → choose dates → Reservation page → Reserve Now → for
 
 **Seen [API/scripted – done]:** short names → 400 with messages that don't say which field (WEB-UI-02, order of messages differs between runs: WEB-08 vs WEB-UI-02); past dates 2020 → "Booking Confirmed" (WEB-UI-03); reversed dates → price summary "£150 x -2 nights … Total £-260" (WEB-UI-04); already-booked dates → page crashes "This page couldn't load" (WEB-UI-05).
 
+**Seen [headless Chromium – done, TC-23/24/26/28]:** name boundaries 3/18 and 3/30 accepted, 2/19/31 rejected; phone length enforced but letters accepted (BUG-19); double-click sends two booking requests (BUG-20); back/forward/refresh mid-form and on the confirmation page cause no duplicate booking and no crash.
+
 **Seen manually:** [TO FILL BY CHANDRAKANTH: what the date picker allows when clicking (past days? checkout before checkin?), double-click result, back/refresh behaviour, screenshots names]
 
 **Surprises / questions:** UI trusts URL params for dates without validation; error body shape differs between 400 (`errors`) and 409 (`error`).
 
-**Bugs raised:** BUG-01, BUG-02, BUG-03, BUG-13. **Covered:** reservation form + dates. **Skipped consciously:** payments (none in UI), cross-browser.
+**Bugs raised:** BUG-01, BUG-02, BUG-03, BUG-13, BUG-19, BUG-20. **Covered:** reservation form + dates. **Skipped consciously:** payments (none in UI), cross-browser.
 
 ### Session 2 – Screen vs API with DevTools · 45 min · Heuristic: SFDIPOT (Data, Interfaces) + "follow the data"
 
@@ -96,7 +99,7 @@ Text version: Home → choose dates → Reservation page → Reserve Now → for
 
 **Seen manually:** [TO FILL BY CHANDRAKANTH: DevTools screenshots of the captured request + the replay in Postman; does price on cards match `roomPrice`? does calendar "Unavailable" match report API?]
 
-**Bugs raised:** BUG-05, BUG-14, BUG-15. **Skipped:** auth cookie flags (noted for session 3), performance.
+**Bugs raised:** BUG-05, BUG-12, BUG-14 (plus BUG-16/BUG-18 from the later TC runs). **Skipped:** performance (done later in TC-34).
 
 ### Session 3 – Admin area: changes reaching the public site · 60 min · Heuristic: tours (feature + "landmark" tour) + CRUD
 
@@ -104,9 +107,11 @@ Text version: Home → choose dates → Reservation page → Reserve Now → for
 
 **Tried / seen [API – done]:** admin login wrong password → 401 "Invalid credentials" (WEB-11); booking list without cookie → 401 (WEB-15), with cookie → 200 (WEB-14); unread message count endpoint (WEB-16).
 
-**To do manually:** [TO FILL BY CHANDRAKANTH: create test room "901" (fake data) → check public page; edit price → check reservation summary; delete room with a booking → what happens to the booking?; send a contact message → unread count & read state; branding edit → home page; logout → reuse old cookie; note anything surprising + screenshots]
+**Seen [headless Chromium – done, TC-18/19/20/21/31/35]:** created test room "901" (listed in admin, works at `/reservation/{id}`, but not on the public home page – BUG-16); edited price (£120 → £135) → reservation summary uses it; contact message → unread flag and badge +1, opening marks read; deleting a booking frees the dates; admin pages show prices without £ (BUG-17); logout → old cookie still works (BUG-21), cookie not HttpOnly/Secure (BUG-22). All test data was deleted afterwards (`evidence/cleanup_log.txt`).
 
-**Bugs raised:** [TO FILL]. **Skipped:** branding images upload (shared env – avoid changing others' view).
+**To do manually:** [TO FILL BY CHANDRAKANTH: delete a room that has a booking → what happens to the booking?; branding edit → home page; screenshots from your own browser]
+
+**Bugs raised:** BUG-16, BUG-17, BUG-21, BUG-22. **Skipped:** branding images upload (shared env – avoid changing others' view).
 
 ---
 
@@ -145,7 +150,7 @@ Text version: Home → choose dates → Reservation page → Reserve Now → for
 
 ## Part 6 – Bug reports
 
-Common environment unless stated: scripted checks from Debian 13 Linux box, 6 Dec 2026 14:10–14:30 IST (Python requests / Newman 6.2.3 / Playwright headless Chromium 1366×900). Manual re-verification: [TO FILL BY CHANDRAKANTH: browser/OS/time].
+Common environment unless stated: scripted checks from Debian 13 Linux box, 6 Dec 2026 14:10–15:20 IST (Python requests / Newman 6.2.3 / Playwright headless Chromium 1366×900; Lighthouse 13.7 and axe-core for BUG-23/25). Manual re-verification: [TO FILL BY CHANDRAKANTH: browser/OS/time].
 
 Severity = impact on guest/owner; Priority = how soon to fix given likelihood.
 
@@ -236,6 +241,81 @@ Severity = impact on guest/owner; Priority = how soon to fix given likelihood.
 ### BUG-14 – Every room shows "Max 2 Guests", including the Single room · *UI/content bug*
 
 - `/reservation/1` "Single Room · Max 2 Guests"; cards show "2 Guests" for every room – the text is hard-coded in the JS, not from room data (WEB-UI-06, WEB-JS-source_excerpts). Expected capacity per room. Severity Low, P3.
+
+### BUG-15 – /reservation/{id} without dates shows a spinner forever · *UI bug (found by TC-03)*
+
+- **Steps:** 1) Open `https://automationintesting.online/reservation/1` (no `checkin`/`checkout`; e.g. a bookmark or hand-typed link). 2) Wait 30+ s (also tried on a throttled Slow-3G-like link).
+- **Actual:** loading spinner never goes away; no Reserve Now button, no Price Summary, no message. The page only renders when the URL has both dates (JS shows the spinner while the list of dates is empty).
+- **Expected:** the page renders with a date picker or a clear message "choose your dates".
+- **Severity:** Medium – dead end for any link without dates. **Priority:** P2.
+- **Evidence:** `evidence/tc/TC-03_loading_states.txt`, `TC-03_no_dates_spinner_forever.png`, `TC-03_reservation_no_dates_slow3g_early.png`, `…_after_33s.png`. (Same test: with dates and a 4 s artificial delay on the report API no spinner was shown while loading; with a 500 from the report API the page did not crash.)
+
+### BUG-16 – Home page shows only the first 3 rooms; rooms added/edited by admin never appear · *Functional bug (found by TC-01, TC-19, TC-31)*
+
+- **Steps:** 1) `GET /ui-api/room` returns 7 rooms. 2) Open the home page, count room cards. 3) In `/admin` create test room "901" (Twin, £120) – it is listed in admin and works at `/reservation/{id}`. 4) Reload the home page.
+- **Actual:** exactly 3 cards (rooms 1–3) before and after; the new room and later edits (type/price/feature changes in TC-31) are not visible on the home page. Public JS uses `rooms.slice(0,3)` (WEB-JS-source_excerpts).
+- **Expected:** every room from the API has a card (or pagination / "see all rooms").
+- **Severity:** High for the owner – new rooms can't be found or booked from the front page. **Priority:** P2 (may be a demo limit, but it is undocumented).
+- **Evidence:** `evidence/tc/TC-01_room_cards.txt`, `TC-01_home_room_cards.png`, `TC-19_admin_create_room.txt`, `TC-19_public_home_after_create.png`, `TC-31_admin_to_public.txt`, `TC-31_public_home_after_admin_change.png`.
+
+### BUG-17 – Admin shows prices without "£" and booleans as raw `true`/`false` · *UI/consistency bug (found by TC-04)*
+
+- **Actual:** public site shows "£100 per night"; admin rooms list and room page show `100`, Accessible `true`, Deposit paid `false`, Price `270` (no currency, no Yes/No).
+- **Expected:** same currency symbol as public site; readable Yes/No. *Source:* TC-04 expectation.
+- **Severity:** Low. **Priority:** P3. **Evidence:** `evidence/tc/TC-04_admin_list_consistency.txt`, `TC-04_admin_rooms_list.png`, `TC-04_admin_room_detail.png`. (Empty-list state was not tested.)
+
+### BUG-18 – Total shown to the guest differs from the price admin shows for the same booking · *Data/money inconsistency – non-obvious (found by TC-12, TC-30)*
+
+- **Steps:** 1) Open `/reservation/14?checkin=…&checkout=…` (2 nights, £135) – summary: £270 + cleaning £25 + service £15 = **Total £310**. 2) Book (POST has no price field; stored booking has no price). 3) Admin → room page → bookings table.
+- **Actual:** admin "Price" for that booking = **270**; the £40 fees are not included anywhere in the booking record.
+- **Expected:** one agreed amount (£310) stored/shown, or admin labelled "room charge only". *Source:* TC-12 "total matches what is stored/charged"; links to DATA-01 (guests charged more than totals).
+- **Severity:** Medium (money). **Priority:** P2. **Evidence:** `evidence/tc/TC-12_price_summary.txt`, `TC-12_price_summary_3_nights.png`, `TC-30_ui_api_admin_agreement.txt`, `TC-30_admin_room_page_booking.png`. (Summary arithmetic itself is correct for 1 and 3 nights.)
+
+### BUG-19 – Phone field accepts letters · *Validation bug (found by TC-24)*
+
+- **Steps:** book with phone `abcdefghijk` (11 chars), valid name/email/dates.
+- **Actual:** 201 and "Booking Confirmed". 10 and 22 characters are rejected ("size must be between 11 and 21"); 11 and 21 digits accepted – only the length is checked.
+- **Expected:** digits/`+`/spaces only. **Severity:** Low–Medium (bad contact data). **Priority:** P2.
+- **Evidence:** `evidence/tc/TC-24_phone_boundaries.txt`.
+
+### BUG-20 – Double-click on Reserve Now sends two booking requests · *UI bug (found by TC-26)*
+
+- **Steps:** fill the form, double-click Reserve Now (3 runs).
+- **Actual:** every run: two `POST /ui-api/booking` (409 + 201). Only one booking is stored (the server's overlap check saves it), but the button is not disabled after the first click and the 409 goes through the BUG-01 error path.
+- **Expected:** button disabled/loading after the first click, one request. **Severity:** Low–Medium (a server race could create two bookings; SQL-A14 shows what a double payment costs). **Priority:** P2.
+- **Evidence:** `evidence/tc/TC-26_double_click.txt`, `TC-26_after_double_click.png`.
+
+### BUG-21 – Logout does not invalidate the admin token (and the UI's logout call fails with 500) · *Security bug (found by TC-35)*
+
+- **Steps:** 1) Log in to `/admin`. 2) Click Logout (browser sends `POST /ui-api/auth/logout` with an empty body → **500**; cookie is removed locally). 3) Replay the old token as cookie on `GET /ui-api/booking?roomid=1` and `GET /ui-api/message/count`. 4) Also call `POST /ui-api/auth/logout {"token": …}` correctly (200 `{"success":true}`) and replay again.
+- **Actual:** in both cases the old token still returns 200 and `/ui-api/auth/validate` says `valid:true`. Without any token the admin API correctly returns 401.
+- **Expected:** token rejected after logout. **Severity:** High (a stolen token stays usable). **Priority:** P1.
+- **Evidence:** `evidence/tc/TC-35_session_cookie.txt`, `TC-35_logout_does_not_invalidate_token.txt`. (Token values are not stored in the evidence.)
+
+### BUG-22 – Admin token cookie is not HttpOnly and not Secure · *Security bug (found by TC-35)*
+
+- **Actual:** after login the `token` cookie is set by page JavaScript: `httpOnly=false`, `secure=false`, `SameSite=Lax` (browser default, not set by the app); `document.cookie` contains it, so any XSS can steal it.
+- **Expected:** HttpOnly + Secure + explicit SameSite (cookie set by the server). **Severity:** Medium. **Priority:** P2.
+- **Evidence:** `evidence/tc/TC-35_session_cookie.txt`.
+
+### BUG-23 – Accessibility: Lighthouse 78–89 (target ≥ 90); unlabeled inputs, links without text, low contrast · *Accessibility bug (found by TC-33)*
+
+- **Actual (Lighthouse 13.7 + axe-core 4, headless Chromium):** accessibility score home 83 desktop / 78 mobile, reservation 89 / 84. axe: `label` (critical) – the two date inputs and the message box on the home page have no label; `link-name` – the three round icon-only links (btn-outline-light rounded-circle) have no text; mobile: `button-name`; `color-contrast` (4 nodes home, 10 reservation); `heading-order`; no `main` landmark. 
+- **Expected:** score ≥ 90, all inputs labelled, links named (TC-33). **Severity:** Medium. **Priority:** P2.
+- **Evidence:** `evidence/tc/lighthouse/lighthouse_summary.txt`, `lighthouse/*_slim.json`, `evidence/tc/TC-33_keyboard_and_axe.txt`, `TC-33_reservation_form_no_labels.png`.
+
+### BUG-24 – Keyboard: focus lost after "Reserve Now", calendar not usable by keyboard · *Accessibility bug (found by TC-33)*
+
+- **Steps:** on `/reservation/1?checkin=…&checkout=…` press Tab until Reserve Now, Enter.
+- **Actual:** the form appears but focus goes to the page (nothing focused); Shift+Tab twice is needed to reach First name. The calendar adds 38 tab stops before Reserve Now and pressing Enter/Space on a day button did not change the selection. (Booking can still be completed with the keyboard once the fields are found.)
+- **Expected:** focus moves to the first form field; dates selectable by keyboard. **Severity:** Low–Medium. **Priority:** P3.
+- **Evidence:** `evidence/tc/TC-33_keyboard_and_axe.txt`, `TC-33_keyboard_form_filled.png`, `TC-33_keyboard_confirmation.png`, `TC-33_calendar_keyboard_enter_space.png`.
+
+### BUG-25 – Home page LCP 4.6–4.7 s on mobile (target < 2.5 s) · *Performance issue (found by TC-34)*
+
+- **Actual:** Lighthouse mobile (simulated slow 4G, 4× CPU) home page LCP 4.6, 4.7, 4.7 s in 3 runs (performance score 80–82); desktop 1.1 s; reservation mobile 2.3 s. CLS is 0 everywhere. Lighthouse notes the hero image is not discoverable in the initial HTML (not preloaded / no fetchpriority) and `images/rbp-logo.jpg` is 437 KB. Booking API 122–230 ms (< 1 s: OK).
+- **Expected:** LCP < 2.5 s. **Severity:** Low–Medium. **Priority:** P3.
+- **Evidence:** `evidence/tc/lighthouse/lighthouse_summary.txt`, `lighthouse/home_mobile_slim.json`, `TC-34_playwright_lcp_cls_booking_timing.txt`.
 
 ### DATA-01 (Part 5.4) – Guests charged more than the booking total (double capture + over-capture) · *Data problem*
 

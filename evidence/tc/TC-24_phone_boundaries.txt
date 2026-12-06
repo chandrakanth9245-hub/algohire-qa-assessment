@@ -1,0 +1,7 @@
+# TC-24_phone_boundaries.txt - captured 2026-12-06 15:11:34 IST - headless Chromium (Playwright) / requests on Linux box
+phone='0123456789' (10 chars) -> expected reject; got rejected: POST [400] confirmed=False crashed=False body=['{"errors":["size must be between 11 and 21"]}']
+phone='01234567890' (11 chars) -> expected accept; got accepted: POST [201] confirmed=True crashed=False body=['{"bookingdates":{"checkin":"2031-03-08","checkout":"2031-03-09"},"bookingid":75,"depositpaid":false,"firstname']
+phone='000000000000000000000' (21 chars) -> expected accept; got accepted: POST [201] confirmed=True crashed=False body=['{"bookingdates":{"checkin":"2029-06-11","checkout":"2029-06-12"},"bookingid":76,"depositpaid":false,"firstname']
+phone='0000000000000000000000' (22 chars) -> expected reject; got rejected: POST [400] confirmed=False crashed=False body=['{"errors":["size must be between 11 and 21"]}']
+phone='abcdefghijk' (11 chars) -> expected reject; got accepted: POST [201] confirmed=True crashed=False body=['{"bookingdates":{"checkin":"2030-10-04","checkout":"2030-10-05"},"bookingid":77,"depositpaid":false,"firstname']
+RESULT: FAIL

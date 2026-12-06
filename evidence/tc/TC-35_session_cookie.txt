@@ -1,0 +1,10 @@
+# TC-35_session_cookie.txt - captured 2026-12-06 15:13:00 IST - headless Chromium (Playwright) / requests on Linux box
+token cookie flags after admin login (Chromium): {'httpOnly': False, 'secure': False, 'sameSite': 'Lax', 'path': '/', 'expires': -1} (value not stored here)
+cookie readable by page JavaScript (document.cookie contains token): True
+token valid before logout: GET /ui-api/message/count -> 200
+Logout click -> POST /ui-api/auth/logout 500; url after: https://automationintesting.online/; token cookie still present in browser: False
+replay OLD token after logout: GET /ui-api/booking?roomid=1 -> 200 {"bookings":[{"bookingdates":{"checkin":"2026-02-01","checkout":"2026-02-05"},"b; GET /ui-api/message/count -> 200 {"count":35}
+no token at all: GET /ui-api/booking?roomid=1 -> 401 {"error":"Authentication required"}
+opening /admin/rooms after logout shows: Restful Booker Platform Demo | Front Page | Logout | Login | Username | Password | Login
+expected: Secure + SameSite set, HttpOnly ideally; old token rejected after logout; admin API never works without token
+RESULT: FAIL (httpOnly=False, secure=False, sameSite=Lax, old token after logout -> 200)
