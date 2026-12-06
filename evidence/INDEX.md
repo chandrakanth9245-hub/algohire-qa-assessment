@@ -4,7 +4,7 @@ All evidence was captured on 6 Dec 2026 (IST) by real requests / headless browse
 
 Prefixes: `API-` Restful-booker · `WEB-` website `/ui-api` · `WEB-UI-` headless-browser run (Playwright Chromium) · `SQL-` query output · `NEWMAN-` collection runs.
 
-[TO FILL BY CHANDRAKANTH: add your own manual screenshots here, named e.g. `BUG-01_chrome_crash.png`, `WEB-04_devtools.png`]
+Manual screenshots from Chandrakanth's Chrome 157 / Windows 11 sessions on 6 Dec 2026 are in `evidence/manual/` (S1-xx = Session 1 booking, S2-xx = Session 2 DevTools, S3-xx = Session 3 admin); each file name includes the bug ID it supports.
 
 | Finding | Evidence files |
 |---|---|
