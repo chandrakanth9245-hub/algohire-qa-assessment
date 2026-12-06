@@ -26,7 +26,7 @@ Walkthrough video (≤ 3 min): **[TO FILL BY CHANDRAKANTH: Google Drive/Loom lin
 | API | https://restful-booker.herokuapp.com |
 | SQL | PostgreSQL 17.12 (local) – same script as dbfiddle |
 | Scripted runs | Debian 13 Linux · Python 3.13, requests 2.34 · Newman 6.2.3 · Playwright 1.65 headless Chromium 1366×900 · 6 Dec 2026, 14:10–14:30 IST · test-case runs incl. Lighthouse 13.7 and axe-core 14:55–15:20 IST (`evidence/tc/`) |
-| Manual browser testing | [TO FILL BY CHANDRAKANTH: e.g. Chrome 1xx on Windows 11, laptop 1920×1080, dates/times] |
+| Manual browser testing | Chrome 157.0.8103.80 (64-bit) on Windows 11, laptop display 1920×1080 at 125% scale, 6 Dec 2026 (IST); session times listed in Part 2 |
 
 ## Top findings (details in report, evidence in `evidence/`)
 1. **BUG-01** Reservation page crashes ("This page couldn't load") when the chosen dates are already booked – 409 response body doesn't match what the UI expects.
